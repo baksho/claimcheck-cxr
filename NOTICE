@@ -1,0 +1,37 @@
+cxr-second-reader
+Copyright 2026 Suvinava
+
+The source code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material and data (not covered by the Apache-2.0 grant above)
+-------------------------------------------------------------------------
+
+MedRAX (Apache-2.0)
+  https://github.com/bowang-lab/MedRAX, pinned at the commit in MEDRAX_COMMIT.
+  Not vendored. scripts/setup_medrax.sh clones it at that commit; this repository imports it
+  and does not modify it.
+
+TorchXRayVision (Apache-2.0)
+  https://github.com/mlmed/torchxrayvision. Installed from PyPI. Its pretrained weights are
+  downloaded at first use and are not redistributed here. NOT FOR MEDICAL USE.
+
+ChestAgentBench (CC BY-NC-SA 4.0)
+  Fallahpour et al., MedRAX, ICML 2025. Questions and figures are built from Eurorad cases
+  (European Society of Radiology). The dataset is NOT in this repository; download it from
+  Hugging Face (wanglab/chestagentbench). Demo pages built with --bench-examples (the Colab
+  notebook does this) embed worked benchmark questions and figures. Such pages, and any
+  results/ folder that contains them, are CC BY-NC-SA 4.0: attribute the source, share alike,
+  non-commercial use only.
+
+Sample images in data/samples/
+  - NIH ChestX-ray14 and TorchXRayVision test images (public research images).
+  - covid-chestxray-dataset cases (Radiopaedia), CC BY-NC-SA, credited on the demo page.
+  Non-commercial use only.
+
+data/scripted_reports.json
+  Text written by Claude (an AI model) while looking at the sample images during development.
+  It is labelled "scripted" on every page that shows it. It is not an expert reading and not
+  the output of a model run by the verifier.
+
+The test images used to calibrate the input guard (CT slices and lateral views taken from
+journal figures) are NOT included; see tests/README.md.
