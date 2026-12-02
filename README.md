@@ -138,7 +138,7 @@ Nothing here should be quoted as a finding about MedRAX or the verifier; it show
 **Verifier and demo (CPU, works on an 8 GB laptop)**
 
 ```bash
-git clone https://github.com/<your-user>/cxr-second-reader && cd cxr-second-reader
+git clone https://github.com/baksho/cxr-second-reader && cd cxr-second-reader
 pip install -r requirements.txt
 python -m pytest -q tests/test_logic.py tests/test_mc.py tests/test_loader.py   # fast, no weights
 python -m pytest -q tests/test_guard.py        # real images; downloads ~370 MB of weights once
