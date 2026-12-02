@@ -1,0 +1,10 @@
+# verifier + demo (MedRAX itself is installed from its pinned commit, see scripts/setup_medrax.sh)
+torch>=2.2
+torchvision
+torchxrayvision>=1.2
+numpy
+pillow
+scikit-image
+pytest
+# optional live app
+gradio>=4
