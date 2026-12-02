@@ -1,4 +1,4 @@
-# cxr-second-reader
+# claimcheck-cxr
 
 **A mandatory second reader for chest X-ray agents.** Every claim an agent makes is checked by independent specialist models, and the agent abstains where they disagree or cannot decide.
 
