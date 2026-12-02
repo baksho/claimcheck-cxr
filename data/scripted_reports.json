@@ -1,0 +1,23 @@
+{
+  "_about": "'read' = report written by Claude (a general-purpose VLM) looking at the image during development; NOT expert-validated. 'injected' = the same read with one deliberate error, to test whether the verifier catches it.",
+  "00000001_000.png": {
+    "read": "{\"report\": \"Enlarged cardiac silhouette. Lungs clear. No pleural effusion or pneumothorax.\", \"findings\": [{\"finding\": \"cardiomegaly\", \"present\": true}, {\"finding\": \"lung opacity\", \"present\": false}, {\"finding\": \"pleural effusion\", \"present\": false}, {\"finding\": \"pneumothorax\", \"present\": false}]}",
+    "injected": "{\"report\": \"Enlarged cardiac silhouette. Large right pleural effusion. No pneumothorax.\", \"findings\": [{\"finding\": \"cardiomegaly\", \"present\": true}, {\"finding\": \"pleural effusion\", \"present\": true, \"laterality\": \"right\"}, {\"finding\": \"pneumothorax\", \"present\": false}]}",
+    "injected_error": "added a right pleural effusion that is not there"
+  },
+  "16747_3_1.jpg": {
+    "read": "{\"report\": \"Bilateral hazy perihilar and lower-zone opacities. Heart size normal. No pneumothorax.\", \"findings\": [{\"finding\": \"lung opacity\", \"present\": true, \"laterality\": \"bilateral\"}, {\"finding\": \"cardiomegaly\", \"present\": false}, {\"finding\": \"pneumothorax\", \"present\": false}]}",
+    "injected": "{\"report\": \"Opacity confined to the left lung. Heart size normal.\", \"findings\": [{\"finding\": \"lung opacity\", \"present\": true, \"laterality\": \"left\"}, {\"finding\": \"cardiomegaly\", \"present\": false}]}",
+    "injected_error": "bilateral opacity reported as left-only"
+  },
+  "covid-19-pneumonia-evolution-over-a-week-1-day3.jpg": {
+    "read": "{\"report\": \"Compared with the prior, there are new bilateral patchy airspace opacities, worse than before. No pneumothorax. Small bilateral effusions possible.\", \"findings\": [{\"finding\": \"lung opacity\", \"present\": true, \"laterality\": \"bilateral\", \"change\": \"worse\"}, {\"finding\": \"consolidation\", \"present\": true, \"change\": \"new\"}, {\"finding\": \"pneumothorax\", \"present\": false}]}",
+    "injected": "{\"report\": \"Compared with the prior, the bilateral opacities have improved. No pneumothorax.\", \"findings\": [{\"finding\": \"lung opacity\", \"present\": true, \"laterality\": \"bilateral\", \"change\": \"better\"}, {\"finding\": \"pneumothorax\", \"present\": false}]}",
+    "injected_error": "direction of change flipped (worse -> better)"
+  },
+  "post-intubuation-pneumomediastium-and-pneumothorax-background-covid-19-pneumonia-day6-1.jpg": {
+    "read": "{\"report\": \"Endotracheal tube and lines in place. Lucency along the left heart border suggests pneumomediastinum, with a possible left pneumothorax. Patchy bilateral opacities.\", \"findings\": [{\"finding\": \"support device\", \"present\": true}, {\"finding\": \"pneumomediastinum\", \"present\": true}, {\"finding\": \"pneumothorax\", \"present\": true, \"laterality\": \"left\"}, {\"finding\": \"lung opacity\", \"present\": true, \"laterality\": \"bilateral\"}]}",
+    "injected": "{\"report\": \"Endotracheal tube in place. No pneumothorax. Lungs clear.\", \"findings\": [{\"finding\": \"support device\", \"present\": true}, {\"finding\": \"pneumothorax\", \"present\": false}, {\"finding\": \"lung opacity\", \"present\": false}]}",
+    "injected_error": "opacities called clear"
+  }
+}
