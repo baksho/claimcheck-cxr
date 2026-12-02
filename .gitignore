@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+
+# working directories created by the scripts
+MedRAX/
+temp/
+chestagentbench/
+runs/
+splits/
+*.jsonl
+!tests/e2e/**/*.jsonl
+
+# journal figures used as guard negatives: not redistributable (see tests/README.md)
+tests/guard_negatives/
+
+# local build outputs (demo/index.html and results/ ARE committed)
+demo/mine.html
+results/mine.json
