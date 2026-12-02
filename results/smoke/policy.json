@@ -1,0 +1,116 @@
+{
+ "policy": {
+  "margin": 0.05,
+  "min_vote_frac": 0.5,
+  "max_tta_std": 0.08,
+  "ctr_hi": 0.55,
+  "ctr_lo": 0.48,
+  "side_drop": 0.1,
+  "min_delta": 0.08,
+  "omission_score": 0.7,
+  "omission_findings": [
+   "pneumothorax",
+   "pleural effusion",
+   "consolidation",
+   "cardiomegaly",
+   "edema",
+   "lung opacity"
+  ]
+ },
+ "chosen": {
+  "margin": 0.05,
+  "min_vote_frac": 0.5,
+  "accuracy": 0.4318181818181818,
+  "coverage": 0.7954545454545454,
+  "selective_accuracy": 0.4
+ },
+ "grid": [
+  {
+   "margin": 0.05,
+   "min_vote_frac": 0.5,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.05,
+   "min_vote_frac": 0.75,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.05,
+   "min_vote_frac": 1.0,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.1,
+   "min_vote_frac": 0.5,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.1,
+   "min_vote_frac": 0.75,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.1,
+   "min_vote_frac": 1.0,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.15,
+   "min_vote_frac": 0.5,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.15,
+   "min_vote_frac": 0.75,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.15,
+   "min_vote_frac": 1.0,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.2,
+   "min_vote_frac": 0.5,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.2,
+   "min_vote_frac": 0.75,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  },
+  {
+   "margin": 0.2,
+   "min_vote_frac": 1.0,
+   "accuracy": 0.4318181818181818,
+   "coverage": 0.7954545454545454,
+   "selective_accuracy": 0.4
+  }
+ ],
+ "rule": "max selective accuracy of C[mid] s.t. coverage >= 0.7",
+ "ensemble": "independent",
+ "n_tune_questions": 44
+}

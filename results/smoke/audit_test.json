@@ -1,0 +1,51 @@
+{
+ "n_questions": 1002,
+ "n_images": 522,
+ "image_formats": {
+  "PNG/RGBA": 378,
+  "JPEG/RGB": 143,
+  "PNG/RGB": 1
+ },
+ "image_longest_side_px": {
+  "median": 480,
+  "max": 480,
+  "share_over_1024": 0.0
+ },
+ "images_per_question": {
+  "1": 503,
+  "2": 332,
+  "3": 98,
+  "4": 30,
+  "5": 19,
+  "6": 6,
+  "7": 2,
+  "8": 7,
+  "9": 4,
+  "10": 1
+ },
+ "images_pass_guard": 0.5095785440613027,
+ "guard_fail_reasons": {
+  "heart not segmented": 239,
+  "two lungs not found": 219,
+  "does not look like a radiograph": 98,
+  "lungs not side by side in frontal orientation": 5
+ },
+ "questions_with_frontal_image": 0.7924151696606786,
+ "correct_option_checkable": 0.4720558882235529,
+ "claim_source": {
+  "option text": 608,
+  "nothing checkable": 389,
+  "negated/unparsed": 4,
+  "yes/no on stem": 1
+ },
+ "checkable_by_category": {
+  "characterization": 0.4304461942257218,
+  "classification": 0.43882544861337686,
+  "comparison": 0.4892601431980907,
+  "detection": 0.49740932642487046,
+  "diagnosis": 0.40145985401459855,
+  "localization": 0.5244215938303342,
+  "reasoning": 0.4720558882235529,
+  "relationship": 0.5405405405405406
+ }
+}

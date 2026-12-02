@@ -1,0 +1,1326 @@
+{
+ "n_questions": 107,
+ "n_cases": 26,
+ "setups": {
+  "A: MedRAX": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 1.0,
+   "selective_accuracy": 0.3644859813084112,
+   "n_abstained": 0,
+   "abstention_precision": NaN,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "-": 107
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     1.0,
+     1.0
+    ],
+    "selective_accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ]
+   }
+  },
+  "Always B (prior)": {
+   "n": 107,
+   "accuracy": 0.4392523364485981,
+   "coverage": 1.0,
+   "selective_accuracy": 0.4392523364485981,
+   "n_abstained": 0,
+   "abstention_precision": NaN,
+   "random_abstention_precision": 0.5607476635514019,
+   "status_counts": {
+    "-": 107
+   },
+   "ci95": {
+    "accuracy": [
+     0.3367275414838833,
+     0.5327102803738317
+    ],
+    "coverage": [
+     1.0,
+     1.0
+    ],
+    "selective_accuracy": [
+     0.3367275414838833,
+     0.5327102803738317
+    ]
+   }
+  },
+  "B: MedRAX self-verify": {
+   "n": 107,
+   "accuracy": 0.2523364485981308,
+   "coverage": 0.5233644859813084,
+   "selective_accuracy": 0.32142857142857145,
+   "n_abstained": 51,
+   "abstention_precision": 0.8235294117647058,
+   "random_abstention_precision": 0.7476635514018692,
+   "status_counts": {
+    "ABSTAIN": 51,
+    "-": 56
+   },
+   "ci95": {
+    "accuracy": [
+     0.17857142857142858,
+     0.336708387819914
+    ],
+    "coverage": [
+     0.39635490753911806,
+     0.6542720359171705
+    ],
+    "selective_accuracy": [
+     0.21428571428571427,
+     0.44902961184473783
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.13765154625068415,
+    0.05000786163522016
+   ]
+  },
+  "C[full/lenient]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.9626168224299065,
+   "selective_accuracy": 0.36893203883495146,
+   "n_abstained": 4,
+   "abstention_precision": 0.75,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "UNCERTAIN": 32,
+    "VERIFIED": 15,
+    "CONFLICT": 4
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.8981001048218029,
+     1.0
+    ],
+    "selective_accuracy": [
+     0.27102803738317754,
+     0.47115384615384615
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.0014308255162727422,
+    0.015110930735930736
+   ]
+  },
+  "C[full/mid]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.6635514018691588,
+   "selective_accuracy": 0.4084507042253521,
+   "n_abstained": 36,
+   "abstention_precision": 0.7222222222222222,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "UNCERTAIN": 32,
+    "VERIFIED": 15,
+    "CONFLICT": 4
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.5174624060150377,
+     0.794392523364486
+    ],
+    "selective_accuracy": [
+     0.2762919527078566,
+     0.5417214912280701
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.014761462193708583,
+    0.10541955948223963
+   ]
+  },
+  "C[full/strict]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.14018691588785046,
+   "selective_accuracy": 0.4,
+   "n_abstained": 92,
+   "abstention_precision": 0.6413043478260869,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "UNCERTAIN": 32,
+    "VERIFIED": 15,
+    "CONFLICT": 4
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.04544430794430795,
+     0.25
+    ],
+    "selective_accuracy": [
+     0.14261904761904762,
+     0.5454545454545454
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.2201425013225181,
+    0.18364648414648416
+   ]
+  },
+  "C[independent/lenient]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.9532710280373832,
+   "selective_accuracy": 0.37254901960784315,
+   "n_abstained": 5,
+   "abstention_precision": 0.8,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "CONFLICT": 5,
+    "VERIFIED": 17,
+    "UNCERTAIN": 29
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.8845183486238531,
+     1.0
+    ],
+    "selective_accuracy": [
+     0.27184466019417475,
+     0.4782608695652174
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.00018030802367668673,
+    0.023668510856608073
+   ]
+  },
+  "C[independent/mid]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.6822429906542056,
+   "selective_accuracy": 0.3972602739726027,
+   "n_abstained": 34,
+   "abstention_precision": 0.7058823529411765,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "CONFLICT": 5,
+    "VERIFIED": 17,
+    "UNCERTAIN": 29
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.5384615384615384,
+     0.8058630978890174
+    ],
+    "selective_accuracy": [
+     0.2650513819985826,
+     0.5316661186914351
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.023578469426873708,
+    0.09074714765720196
+   ]
+  },
+  "C[independent/strict]: MedRAX + verifier": {
+   "n": 107,
+   "accuracy": 0.3644859813084112,
+   "coverage": 0.1588785046728972,
+   "selective_accuracy": 0.35294117647058826,
+   "n_abstained": 90,
+   "abstention_precision": 0.6333333333333333,
+   "random_abstention_precision": 0.6355140186915889,
+   "status_counts": {
+    "UNVERIFIABLE": 56,
+    "CONFLICT": 5,
+    "VERIFIED": 17,
+    "UNCERTAIN": 29
+   },
+   "ci95": {
+    "accuracy": [
+     0.2710090932053549,
+     0.46155660377358493
+    ],
+    "coverage": [
+     0.06419125547565915,
+     0.2673565273193986
+    ],
+    "selective_accuracy": [
+     0.1332608695652174,
+     0.562723214285714
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.23939393939393944,
+    0.18068523236747056
+   ]
+  },
+  "B+C[mid]": {
+   "n": 107,
+   "accuracy": 0.2523364485981308,
+   "coverage": 0.3364485981308411,
+   "selective_accuracy": 0.3888888888888889,
+   "n_abstained": 71,
+   "abstention_precision": 0.8169014084507042,
+   "random_abstention_precision": 0.7476635514018692,
+   "status_counts": {
+    "UNVERIFIABLE": 58,
+    "CONFLICT": 4,
+    "VERIFIED": 15,
+    "UNCERTAIN": 30
+   },
+   "ci95": {
+    "accuracy": [
+     0.17857142857142858,
+     0.336708387819914
+    ],
+    "coverage": [
+     0.2149365821094793,
+     0.4673999294657026
+    ],
+    "selective_accuracy": [
+     0.24067460317460315,
+     0.5757575757575758
+    ]
+   },
+   "delta_selective_vs_A_ci95": [
+    -0.09170376023022157,
+    0.16906028995756725
+   ]
+  }
+ },
+ "per_category": {
+  "characterization": {
+   "A: MedRAX": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 1.0,
+    "selective_accuracy": 0.375
+   },
+   "Always B (prior)": {
+    "n": 40,
+    "accuracy": 0.525,
+    "coverage": 1.0,
+    "selective_accuracy": 0.525
+   },
+   "B: MedRAX self-verify": {
+    "n": 40,
+    "accuracy": 0.25,
+    "coverage": 0.625,
+    "selective_accuracy": 0.36
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.975,
+    "selective_accuracy": 0.38461538461538464
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.675,
+    "selective_accuracy": 0.4444444444444444
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.125,
+    "selective_accuracy": 0.6
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.975,
+    "selective_accuracy": 0.38461538461538464
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.725,
+    "selective_accuracy": 0.4482758620689655
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 40,
+    "accuracy": 0.375,
+    "coverage": 0.175,
+    "selective_accuracy": 0.5714285714285714
+   },
+   "B+C[mid]": {
+    "n": 40,
+    "accuracy": 0.25,
+    "coverage": 0.4,
+    "selective_accuracy": 0.5
+   }
+  },
+  "classification": {
+   "A: MedRAX": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3870967741935484
+   },
+   "Always B (prior)": {
+    "n": 62,
+    "accuracy": 0.4032258064516129,
+    "coverage": 1.0,
+    "selective_accuracy": 0.4032258064516129
+   },
+   "B: MedRAX self-verify": {
+    "n": 62,
+    "accuracy": 0.27419354838709675,
+    "coverage": 0.5161290322580645,
+    "selective_accuracy": 0.34375
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.967741935483871,
+    "selective_accuracy": 0.38333333333333336
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.6612903225806451,
+    "selective_accuracy": 0.43902439024390244
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.0967741935483871,
+    "selective_accuracy": 0.5
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.967741935483871,
+    "selective_accuracy": 0.38333333333333336
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.6935483870967742,
+    "selective_accuracy": 0.3953488372093023
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 62,
+    "accuracy": 0.3870967741935484,
+    "coverage": 0.12903225806451613,
+    "selective_accuracy": 0.25
+   },
+   "B+C[mid]": {
+    "n": 62,
+    "accuracy": 0.27419354838709675,
+    "coverage": 0.3064516129032258,
+    "selective_accuracy": 0.3684210526315789
+   }
+  },
+  "comparison": {
+   "A: MedRAX": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "Always B (prior)": {
+    "n": 48,
+    "accuracy": 0.3958333333333333,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3958333333333333
+   },
+   "B: MedRAX self-verify": {
+    "n": 48,
+    "accuracy": 0.25,
+    "coverage": 0.4375,
+    "selective_accuracy": 0.23809523809523808
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9791666666666666,
+    "selective_accuracy": 0.3404255319148936
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6875,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.16666666666666666,
+    "selective_accuracy": 0.25
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9583333333333334,
+    "selective_accuracy": 0.34782608695652173
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6666666666666666,
+    "selective_accuracy": 0.3125
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 48,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.14583333333333334,
+    "selective_accuracy": 0.14285714285714285
+   },
+   "B+C[mid]": {
+    "n": 48,
+    "accuracy": 0.25,
+    "coverage": 0.2916666666666667,
+    "selective_accuracy": 0.21428571428571427
+   }
+  },
+  "detection": {
+   "A: MedRAX": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 1.0,
+    "selective_accuracy": 0.4146341463414634
+   },
+   "Always B (prior)": {
+    "n": 41,
+    "accuracy": 0.43902439024390244,
+    "coverage": 1.0,
+    "selective_accuracy": 0.43902439024390244
+   },
+   "B: MedRAX self-verify": {
+    "n": 41,
+    "accuracy": 0.2926829268292683,
+    "coverage": 0.5853658536585366,
+    "selective_accuracy": 0.4166666666666667
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.926829268292683,
+    "selective_accuracy": 0.42105263157894735
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.6097560975609756,
+    "selective_accuracy": 0.56
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.14634146341463414,
+    "selective_accuracy": 0.6666666666666666
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.926829268292683,
+    "selective_accuracy": 0.42105263157894735
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.6585365853658537,
+    "selective_accuracy": 0.5555555555555556
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 41,
+    "accuracy": 0.4146341463414634,
+    "coverage": 0.1951219512195122,
+    "selective_accuracy": 0.625
+   },
+   "B+C[mid]": {
+    "n": 41,
+    "accuracy": 0.2926829268292683,
+    "coverage": 0.36585365853658536,
+    "selective_accuracy": 0.6
+   }
+  },
+  "diagnosis": {
+   "A: MedRAX": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 1.0,
+    "selective_accuracy": 0.37209302325581395
+   },
+   "Always B (prior)": {
+    "n": 43,
+    "accuracy": 0.4186046511627907,
+    "coverage": 1.0,
+    "selective_accuracy": 0.4186046511627907
+   },
+   "B: MedRAX self-verify": {
+    "n": 43,
+    "accuracy": 0.27906976744186046,
+    "coverage": 0.5116279069767442,
+    "selective_accuracy": 0.3181818181818182
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 1.0,
+    "selective_accuracy": 0.37209302325581395
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 0.6976744186046512,
+    "selective_accuracy": 0.4
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 0.09302325581395349,
+    "selective_accuracy": 0.5
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 1.0,
+    "selective_accuracy": 0.37209302325581395
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 0.7209302325581395,
+    "selective_accuracy": 0.3548387096774194
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 43,
+    "accuracy": 0.37209302325581395,
+    "coverage": 0.11627906976744186,
+    "selective_accuracy": 0.2
+   },
+   "B+C[mid]": {
+    "n": 43,
+    "accuracy": 0.27906976744186046,
+    "coverage": 0.3023255813953488,
+    "selective_accuracy": 0.3076923076923077
+   }
+  },
+  "localization": {
+   "A: MedRAX": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "Always B (prior)": {
+    "n": 45,
+    "accuracy": 0.4888888888888889,
+    "coverage": 1.0,
+    "selective_accuracy": 0.4888888888888889
+   },
+   "B: MedRAX self-verify": {
+    "n": 45,
+    "accuracy": 0.2222222222222222,
+    "coverage": 0.5333333333333333,
+    "selective_accuracy": 0.2916666666666667
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9555555555555556,
+    "selective_accuracy": 0.3488372093023256
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6666666666666666,
+    "selective_accuracy": 0.36666666666666664
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.2,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9333333333333333,
+    "selective_accuracy": 0.35714285714285715
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6666666666666666,
+    "selective_accuracy": 0.4
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 45,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.2,
+    "selective_accuracy": 0.4444444444444444
+   },
+   "B+C[mid]": {
+    "n": 45,
+    "accuracy": 0.2222222222222222,
+    "coverage": 0.37777777777777777,
+    "selective_accuracy": 0.4117647058823529
+   }
+  },
+  "reasoning": {
+   "A: MedRAX": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3644859813084112
+   },
+   "Always B (prior)": {
+    "n": 107,
+    "accuracy": 0.4392523364485981,
+    "coverage": 1.0,
+    "selective_accuracy": 0.4392523364485981
+   },
+   "B: MedRAX self-verify": {
+    "n": 107,
+    "accuracy": 0.2523364485981308,
+    "coverage": 0.5233644859813084,
+    "selective_accuracy": 0.32142857142857145
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.9626168224299065,
+    "selective_accuracy": 0.36893203883495146
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.6635514018691588,
+    "selective_accuracy": 0.4084507042253521
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.14018691588785046,
+    "selective_accuracy": 0.4
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.9532710280373832,
+    "selective_accuracy": 0.37254901960784315
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.6822429906542056,
+    "selective_accuracy": 0.3972602739726027
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 107,
+    "accuracy": 0.3644859813084112,
+    "coverage": 0.1588785046728972,
+    "selective_accuracy": 0.35294117647058826
+   },
+   "B+C[mid]": {
+    "n": 107,
+    "accuracy": 0.2523364485981308,
+    "coverage": 0.3364485981308411,
+    "selective_accuracy": 0.3888888888888889
+   }
+  },
+  "relationship": {
+   "A: MedRAX": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 1.0,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "Always B (prior)": {
+    "n": 42,
+    "accuracy": 0.42857142857142855,
+    "coverage": 1.0,
+    "selective_accuracy": 0.42857142857142855
+   },
+   "B: MedRAX self-verify": {
+    "n": 42,
+    "accuracy": 0.19047619047619047,
+    "coverage": 0.47619047619047616,
+    "selective_accuracy": 0.25
+   },
+   "C[full/lenient]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9285714285714286,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "C[full/mid]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6428571428571429,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "C[full/strict]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.16666666666666666,
+    "selective_accuracy": 0.14285714285714285
+   },
+   "C[independent/lenient]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.9047619047619048,
+    "selective_accuracy": 0.34210526315789475
+   },
+   "C[independent/mid]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.6428571428571429,
+    "selective_accuracy": 0.3333333333333333
+   },
+   "C[independent/strict]: MedRAX + verifier": {
+    "n": 42,
+    "accuracy": 0.3333333333333333,
+    "coverage": 0.16666666666666666,
+    "selective_accuracy": 0.14285714285714285
+   },
+   "B+C[mid]": {
+    "n": 42,
+    "accuracy": 0.19047619047619047,
+    "coverage": 0.3333333333333333,
+    "selective_accuracy": 0.2857142857142857
+   }
+  }
+ },
+ "risk_coverage": {
+  "full": {
+   "curve": [
+    [
+     0.0093,
+     1.0
+    ],
+    [
+     0.028,
+     1.0
+    ],
+    [
+     0.0467,
+     0.8
+    ],
+    [
+     0.0561,
+     0.6667
+    ],
+    [
+     0.0748,
+     0.625
+    ],
+    [
+     0.0935,
+     0.7
+    ],
+    [
+     0.1121,
+     0.6667
+    ],
+    [
+     0.1308,
+     0.7143
+    ],
+    [
+     0.1402,
+     0.6667
+    ],
+    [
+     0.1589,
+     0.5882
+    ],
+    [
+     0.1776,
+     0.6316
+    ],
+    [
+     0.1963,
+     0.6667
+    ],
+    [
+     0.215,
+     0.6957
+    ],
+    [
+     0.2243,
+     0.6667
+    ],
+    [
+     0.243,
+     0.6923
+    ],
+    [
+     0.2617,
+     0.6786
+    ],
+    [
+     0.2804,
+     0.7
+    ],
+    [
+     0.2991,
+     0.7188
+    ],
+    [
+     0.3084,
+     0.697
+    ],
+    [
+     0.3271,
+     0.6857
+    ],
+    [
+     0.3458,
+     0.7027
+    ],
+    [
+     0.3645,
+     0.6667
+    ],
+    [
+     0.3832,
+     0.6585
+    ],
+    [
+     0.3925,
+     0.6667
+    ],
+    [
+     0.4112,
+     0.6591
+    ],
+    [
+     0.4299,
+     0.6304
+    ],
+    [
+     0.4486,
+     0.6458
+    ],
+    [
+     0.4673,
+     0.64
+    ],
+    [
+     0.4766,
+     0.6471
+    ],
+    [
+     0.4953,
+     0.6604
+    ],
+    [
+     0.514,
+     0.6545
+    ],
+    [
+     0.5327,
+     0.6667
+    ],
+    [
+     0.5421,
+     0.6724
+    ],
+    [
+     0.5607,
+     0.6667
+    ],
+    [
+     0.5794,
+     0.6774
+    ],
+    [
+     0.5981,
+     0.6719
+    ],
+    [
+     0.6168,
+     0.6667
+    ],
+    [
+     0.6262,
+     0.6567
+    ],
+    [
+     0.6449,
+     0.6377
+    ],
+    [
+     0.6636,
+     0.6338
+    ],
+    [
+     0.6822,
+     0.6301
+    ],
+    [
+     0.7009,
+     0.64
+    ],
+    [
+     0.7103,
+     0.6447
+    ],
+    [
+     0.729,
+     0.6538
+    ],
+    [
+     0.7477,
+     0.6625
+    ],
+    [
+     0.7664,
+     0.6463
+    ],
+    [
+     0.785,
+     0.631
+    ],
+    [
+     0.7944,
+     0.6235
+    ],
+    [
+     0.8131,
+     0.6207
+    ],
+    [
+     0.8318,
+     0.618
+    ],
+    [
+     0.8505,
+     0.6264
+    ],
+    [
+     0.8692,
+     0.6344
+    ],
+    [
+     0.8785,
+     0.6277
+    ],
+    [
+     0.8972,
+     0.6354
+    ],
+    [
+     0.9159,
+     0.6429
+    ],
+    [
+     0.9346,
+     0.65
+    ],
+    [
+     0.9533,
+     0.6373
+    ],
+    [
+     0.9626,
+     0.6408
+    ],
+    [
+     0.9813,
+     0.6286
+    ],
+    [
+     1.0,
+     0.6355
+    ]
+   ],
+   "aurc": 0.6658076176791156,
+   "aurc_random": 0.6355140186915889
+  },
+  "independent": {
+   "curve": [
+    [
+     0.0093,
+     1.0
+    ],
+    [
+     0.028,
+     1.0
+    ],
+    [
+     0.0467,
+     0.8
+    ],
+    [
+     0.0561,
+     0.6667
+    ],
+    [
+     0.0748,
+     0.625
+    ],
+    [
+     0.0935,
+     0.7
+    ],
+    [
+     0.1121,
+     0.5833
+    ],
+    [
+     0.1308,
+     0.6429
+    ],
+    [
+     0.1402,
+     0.6667
+    ],
+    [
+     0.1589,
+     0.7059
+    ],
+    [
+     0.1776,
+     0.7368
+    ],
+    [
+     0.1963,
+     0.7619
+    ],
+    [
+     0.215,
+     0.7391
+    ],
+    [
+     0.2243,
+     0.75
+    ],
+    [
+     0.243,
+     0.7308
+    ],
+    [
+     0.2617,
+     0.75
+    ],
+    [
+     0.2804,
+     0.7333
+    ],
+    [
+     0.2991,
+     0.6875
+    ],
+    [
+     0.3084,
+     0.697
+    ],
+    [
+     0.3271,
+     0.6857
+    ],
+    [
+     0.3458,
+     0.6757
+    ],
+    [
+     0.3645,
+     0.6667
+    ],
+    [
+     0.3832,
+     0.6829
+    ],
+    [
+     0.3925,
+     0.6905
+    ],
+    [
+     0.4112,
+     0.6818
+    ],
+    [
+     0.4299,
+     0.6522
+    ],
+    [
+     0.4486,
+     0.6667
+    ],
+    [
+     0.4673,
+     0.66
+    ],
+    [
+     0.4766,
+     0.6471
+    ],
+    [
+     0.4953,
+     0.6415
+    ],
+    [
+     0.514,
+     0.6364
+    ],
+    [
+     0.5327,
+     0.6491
+    ],
+    [
+     0.5421,
+     0.6552
+    ],
+    [
+     0.5607,
+     0.6667
+    ],
+    [
+     0.5794,
+     0.6613
+    ],
+    [
+     0.5981,
+     0.6719
+    ],
+    [
+     0.6168,
+     0.6667
+    ],
+    [
+     0.6262,
+     0.6716
+    ],
+    [
+     0.6449,
+     0.6812
+    ],
+    [
+     0.6636,
+     0.662
+    ],
+    [
+     0.6822,
+     0.6575
+    ],
+    [
+     0.7009,
+     0.64
+    ],
+    [
+     0.7103,
+     0.6316
+    ],
+    [
+     0.729,
+     0.641
+    ],
+    [
+     0.7477,
+     0.6375
+    ],
+    [
+     0.7664,
+     0.6463
+    ],
+    [
+     0.785,
+     0.6548
+    ],
+    [
+     0.7944,
+     0.6588
+    ],
+    [
+     0.8131,
+     0.6552
+    ],
+    [
+     0.8318,
+     0.6404
+    ],
+    [
+     0.8505,
+     0.6264
+    ],
+    [
+     0.8692,
+     0.6237
+    ],
+    [
+     0.8785,
+     0.617
+    ],
+    [
+     0.8972,
+     0.625
+    ],
+    [
+     0.9159,
+     0.6327
+    ],
+    [
+     0.9346,
+     0.63
+    ],
+    [
+     0.9533,
+     0.6275
+    ],
+    [
+     0.9626,
+     0.6311
+    ],
+    [
+     0.9813,
+     0.6286
+    ],
+    [
+     1.0,
+     0.6355
+    ]
+   ],
+   "aurc": 0.6759753161001464,
+   "aurc_random": 0.6355140186915889
+  }
+ },
+ "verifier_coverage": {
+  "full": {
+   "UNVERIFIABLE": 0.5233644859813084,
+   "UNCERTAIN": 0.29906542056074764,
+   "VERIFIED": 0.14018691588785046,
+   "CONFLICT": 0.037383177570093455
+  },
+  "independent": {
+   "UNVERIFIABLE": 0.5233644859813084,
+   "CONFLICT": 0.04672897196261682,
+   "VERIFIED": 0.1588785046728972,
+   "UNCERTAIN": 0.27102803738317754
+  }
+ }
+}
