@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedRAX, verified: a chest X-ray agent that abstains when its tools disagree</title>
+<title>claimcheck-cxr: does checking a chest X-ray agent's answers with specialist models help?</title>
 <style>
 :root{
   --paper:#edf1f4; --panel:#ffffff; --ink:#17222d; --ink2:#4b5a68; --ink3:#77848f; --rule:#d5dce3;
@@ -13,7 +13,7 @@
   --serious:#f18a59; --serious-ink:#8a3a12; --serious-bg:#fde6da;
   --crit:#dc3c3d; --crit-ink:#9b1c1d; --crit-bg:#fbe0e0;
   --muted-bg:#e8ecef;
-  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --s1:#257de0; --s2:#d9531e; --s3:#00b894; --s4:#f2a600;
   --serif:"Iowan Old Style","Charter","Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
@@ -146,7 +146,7 @@ li.open .detail{display:block}
 .fpick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .fpick button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:13px;display:flex;gap:6px;align-items:center}
 .fpick button[aria-pressed=false]{opacity:.45}
-svg text{fill:var(--ink2);font:12px var(--sans)}
+svg text{fill:var(--ink2);font:12.5px var(--serif)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);font-size:12.5px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:9;max-width:280px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -194,23 +194,79 @@ ol.flow{padding-left:20px} ol.flow li{margin:6px 0;max-width:72ch}
   .claimrow .chev{display:none}
   .strip{grid-template-columns:1fr 1fr}
 }
+
+/* ---- overview, audit, questions ---- */
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.pill.good{background:var(--good-bg);color:var(--good-ink)} .pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.crit{background:var(--crit-bg);color:var(--crit-ink)} .pill.muted{background:var(--muted-bg);color:var(--ink2)}
+.banner{border-left:5px solid var(--ink3);padding:14px 20px;border-radius:0 10px 10px 0;margin:14px 0 8px;background:var(--muted-bg)}
+.banner .big{font-family:var(--serif);font-size:21px;line-height:1.35;max-width:78ch}
+.banner.warn{border-color:var(--warn);background:var(--warn-bg)} .banner.warn .big{color:var(--warn-ink)}
+.banner.good{border-color:var(--good);background:var(--good-bg)} .banner.good .big{color:var(--good-ink)}
+.banner.crit{border-color:var(--crit);background:var(--crit-bg)} .banner.crit .big{color:var(--crit-ink)}
+.caveats{margin:0 0 20px;padding-left:18px;color:var(--ink2);font-size:13.5px;max-width:100ch}
+.score{list-style:none;margin:0;padding:0}
+.score li{display:grid;grid-template-columns:40px minmax(0,1.25fr) 170px minmax(0,1.7fr);gap:6px 18px;padding:13px 18px;border-bottom:1px solid var(--rule);align-items:start}
+.score li:last-child{border-bottom:0}
+.score .qid{font-family:var(--serif);font-size:18px;color:var(--ink3)}
+.score .hl{font-weight:600}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:24px}
+.card{padding:16px 18px}
+.card h3{margin-bottom:2px}
+.card .sub{font-size:13px;color:var(--ink3);margin:0 0 8px;max-width:none}
+.gap{margin-top:24px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.ctl select,.ctl input{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink)}
+.ctl .count{margin-left:auto;color:var(--ink3);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--ink2);font-size:13.5px}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.q{table-layout:fixed}
+table.q th:nth-child(1){width:34%} table.q th:nth-child(2){width:22%}
+table.q tr.row{cursor:pointer} table.q tr.row:hover td{background:var(--paper)}
+table.q td{vertical-align:middle}
+.stem{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.catchip{font-size:11.5px;padding:1px 6px;border-radius:4px;background:var(--muted-bg);margin-right:3px;white-space:nowrap;display:inline-block;margin-top:2px}
+.ok{color:var(--good-ink);font-weight:600} .no{color:var(--crit-ink);font-weight:600}
+tr.open-row>td{background:var(--paper);padding:14px 18px}
+.read{font-size:12.5px;color:var(--ink3);margin-top:2px;display:block}
+.hm{border-collapse:separate;border-spacing:3px;width:auto}
+.hm td,.hm th{border:0;text-align:center;padding:6px 10px;font-size:13px}
+.hm td{border-radius:6px;background:var(--muted-bg)}
+.fun{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 56px;gap:8px 12px;align-items:center;font-size:14px;margin:8px 0}
+.fun .track{height:14px;border-radius:7px;background:var(--muted-bg);overflow:hidden}
+.fun .track i{display:block;height:100%;background:var(--s1);border-radius:7px}
+.fun .track i.bad{background:var(--ink3)}
+.glossary{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:8px 18px;margin:0}
+.glossary dt{font-weight:600} .glossary dd{margin:0;color:var(--ink2);max-width:78ch}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:10px 0 6px}
+.stack span{display:block;height:100%}
+@media (max-width:1000px){.cards3{grid-template-columns:1fr}.score li{grid-template-columns:36px 1fr}.score li>:nth-child(n+3){grid-column:2}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <h1>MedRAX, verified</h1>
-  <p>A chest X-ray agent answers. Independent specialist models check each claim it makes, and the agent abstains where they disagree.</p>
+  <h1>claimcheck-cxr</h1>
+  <p>MedRAX, a chest X-ray agent, answers. Independent specialist models check what it said, and it abstains where they disagree. This page reports whether that helps, measured on ChestAgentBench.</p>
   <div class="provenance" id="prov"></div>
   <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-tab="overview" aria-selected="false">Overview</button>
+    <button role="tab" data-tab="bench" aria-selected="false">Results</button>
+    <button role="tab" data-tab="audit" aria-selected="false">Verifier audit</button>
+    <button role="tab" data-tab="questions" aria-selected="false">Questions</button>
     <button role="tab" data-tab="cases" aria-selected="true">Cases</button>
     <button role="tab" data-tab="long" aria-selected="false">Over time</button>
-    <button role="tab" data-tab="bench" aria-selected="false">Benchmark</button>
     <button role="tab" data-tab="method" aria-selected="false">How it works</button>
   </nav>
 </div></header>
 
 <main>
+  <section id="tab-overview" hidden></section>
+  <section id="tab-audit" hidden></section>
+  <section id="tab-questions" hidden></section>
   <section id="tab-cases"><div class="cases">
     <div class="caselist" id="caselist" aria-label="Cases"></div>
     <div id="case"></div>
@@ -239,6 +295,7 @@ function hideTip(){ tip.style.opacity = 0; }
 /* provenance tags: say plainly where the text comes from */
 (function(){
   const m = D.meta, t = [];
+  if (P.stage) t.push(`<span class="tag">${esc(P.stage.label)}${P.insights ? ': '+P.insights.n_questions+' questions, '+P.insights.n_cases+' cases' : ''}</span>`);
   const src = m.vlm_source || (m.vlm_is_real ? 'openai' : 'scripted');
   t.push(src === 'openai' ? `<span class="tag good">VLM: ${esc(m.vlm)} (real run)</span>`
        : src === 'reports' ? `<span class="tag">VLM text: reports supplied with the images</span>`
@@ -256,6 +313,279 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== 'tab-'+b.dataset.tab);
   history.replaceState(null, '', '#'+b.dataset.tab);
 });
+
+
+/* ---------- shared helpers for the analysis tabs ---------- */
+const INS = P.insights, AUD = P.audits || {}, TBL = P.questions, DA = P.data_audit;
+const SCOL = {VERIFIED:'var(--good)', UNCERTAIN:'var(--warn)', CONFLICT:'var(--crit)', UNVERIFIABLE:'var(--ink3)'};
+const SWORD = {VERIFIED:'Verified', UNCERTAIN:'Unsure', CONFLICT:'Contradicted', UNVERIFIABLE:'No tool'};
+const ci = (a, f=pct) => a ? `${f(a[0])} to ${f(a[1])}` : '';
+const pts = x => (x>=0?'+':'') + (100*x).toFixed(1);
+const SERIES = {a:'#257de0', b:'#d9531e'};
+function svgFrame(W, H, label){ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(label)}">`; }
+function hbox(s, e){ return `<span class="pill ${e}">${esc(s)}</span>`; }
+function wire(el){   // tooltips for any element carrying data-tip
+  el.querySelectorAll('[data-tip]').forEach(n => { n.onmousemove = e => showTip(e, n.dataset.tip); n.onmouseleave = hideTip; });
+}
+
+/* Does the verdict on A's chosen answer predict whether A was right? */
+function verdictAccChart(av){
+  const rows = ['VERIFIED','UNCERTAIN','CONFLICT','UNVERIFIABLE'].filter(k => av[k] && av[k].n > 0);
+  const W=560, rh=46, m={l:150,r:20,t:14,b:44}, H=m.t+rows.length*rh+m.b, iw=W-m.l-m.r;
+  const X = v => m.l + v*iw;
+  let s = svgFrame(W, H, 'How often the agent was right, by verdict on its chosen answer');
+  [0,.25,.5,.75,1].forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${(100*v).toFixed(0)}%</text>`);
+  s += `<text x="${m.l+iw/2}" y="${H-6}" text-anchor="middle">share of questions where the agent's answer was right</text>`;
+  const o = av.overall.accuracy;
+  s += `<line x1="${X(o)}" x2="${X(o)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${X(o)+5}" y="${m.t+10}">all answers ${pct(o)}</text>`;
+  rows.forEach((k,i) => {
+    const r = av[k], y = m.t + i*rh + rh/2 + 4, c = r.ci95;
+    s += `<text x="${m.l-12}" y="${y-2}" text-anchor="end" style="fill:var(--ink)">${SWORD[k]}</text><text x="${m.l-12}" y="${y+13}" text-anchor="end" class="faint">${r.n} questions</text>`;
+    if (c) s += `<line x1="${X(c[0])}" x2="${X(c[1])}" y1="${y}" y2="${y}" stroke="${SCOL[k]}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    s += `<circle cx="${X(r.accuracy)}" cy="${y}" r="7" fill="${SCOL[k]}" stroke="var(--panel)" stroke-width="2"/>`;
+    s += `<rect x="${m.l}" y="${y-18}" width="${iw}" height="36" fill="transparent" data-tip="${esc(SWORD[k])}: agent right on ${pct(r.accuracy)} of ${r.n}<br>95% interval ${ci(c)}"/>`;
+  });
+  return s + '</svg>';
+}
+
+/* accuracy when answering, one row per setup, with the share each one answers */
+function frontierChart(){
+  const S = R.setups, A = S['A: MedRAX'], P0 = S['Always B (prior)'];
+  const rows = [];
+  Object.entries(S).forEach(([k,s]) => {
+    if (s.selective_accuracy==null || k.startsWith('Always')) return;
+    let lab, ens = null;
+    if (k.startsWith('A:')) lab = 'A: the agent alone';
+    else if (k.startsWith('B:')) lab = 'B: agent checks itself';
+    else if (k.startsWith('B+C')) { lab = 'B and C together'; }
+    else { const mm = k.match(/^C\[(\w+)\/(\w+)\]/); lab = `C ${mm[2]}`; ens = mm[1]; }
+    rows.push({k, lab, ens, cov:s.coverage, sel:s.selective_accuracy, c:s.ci95?.selective_accuracy});
+  });
+  rows.sort((x,y) => (x.ens||'') < (y.ens||'') ? -1 : (x.ens||'') > (y.ens||'') ? 1 : y.cov - x.cov);
+  const W=560, rh=38, m={l:178,r:16,t:30,b:40}, H=m.t+rows.length*rh+m.b, iw=W-m.l-m.r, X = v => m.l + v*iw;
+  const col = r => r.ens==='independent' ? SERIES.a : r.ens==='full' ? SERIES.b : 'var(--ink2)';
+  let s = svgFrame(W, H, 'Accuracy among the answers each setup keeps');
+  [0,.25,.5,.75,1].forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-m.b+16}" text-anchor="middle">${(100*v).toFixed(0)}%</text>`);
+  s += `<text x="${m.l+iw/2}" y="${H-6}" text-anchor="middle">accuracy among the questions the setup answers</text>`;
+  s += `<line x1="${X(A.accuracy)}" x2="${X(A.accuracy)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${X(A.accuracy)-5}" y="${m.t-10}" text-anchor="end">A alone ${pct(A.accuracy)}</text>`;
+  s += `<line x1="${X(P0.accuracy)}" x2="${X(P0.accuracy)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink3)" stroke-dasharray="2 4"/><text x="${X(P0.accuracy)+5}" y="${m.t-10}" class="faint">always the commonest letter ${pct(P0.accuracy)}</text>`;
+  rows.forEach((r,i) => {
+    const y = m.t + i*rh + rh/2;
+    s += `<text x="${m.l-10}" y="${y-1}" text-anchor="end" style="fill:var(--ink)">${esc(r.lab)}${r.ens?`, ${r.ens}`:''}</text><text x="${m.l-10}" y="${y+12}" text-anchor="end" class="faint">answers ${pct(r.cov,0)}</text>`;
+    if (r.c) s += `<line x1="${X(r.c[0])}" x2="${X(r.c[1])}" y1="${y}" y2="${y}" stroke="${col(r)}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`;
+    s += `<circle cx="${X(r.sel)}" cy="${y}" r="6" fill="${col(r)}" stroke="var(--panel)" stroke-width="2"/>`;
+    s += `<rect x="${m.l}" y="${y-13}" width="${iw}" height="26" fill="transparent" data-tip="${esc(setupName(r.k))}<br>answers ${pct(r.cov)}, right on ${pct(r.sel)} of those<br>95% interval ${ci(r.c)}"/>`;
+  });
+  return s + '</svg><div class="legend" style="margin-top:4px"><div><span class="dot" style="background:'+SERIES.a+'"></span>independent ensemble</div><div><span class="dot" style="background:'+SERIES.b+'"></span>full ensemble (shares a classifier with the agent)</div></div>';
+}
+
+function letterChart(L){
+  const W=400,H=250,m={l:38,r:8,t:30,b:30}, iw=W-m.l-m.r, ih=H-m.t-m.b, n=L.letters.length;
+  const ymax = Math.max(.5, ...L.letters.map(l => Math.max(L.gold[l]||0, L.a[l]||0, L.b[l]||0)))*1.1;
+  const Y = v => m.t + (1-v/ymax)*ih, gw = iw/n, bw = gw/4;
+  let s = svgFrame(W,H,'Answer letters: correct answers, agent choices, self-check choices');
+  [0,.25,.5].filter(v=>v<=ymax).forEach(v => s += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${(100*v).toFixed(0)}%</text>`);
+  L.letters.forEach((l,i) => {
+    const x0 = m.l + i*gw + gw/2 - 1.5*bw;
+    s += `<rect x="${x0}" y="${Y(L.gold[l]||0)}" width="${bw-2}" height="${(m.t+ih)-Y(L.gold[l]||0)}" fill="none" stroke="var(--ink)" stroke-width="1.5" data-tip="Letter ${l}: correct answer in ${pct(L.gold[l]||0)} of questions"/>`;
+    s += `<rect x="${x0+bw}" y="${Y(L.a[l]||0)}" width="${bw-2}" height="${(m.t+ih)-Y(L.a[l]||0)}" fill="${SERIES.a}" data-tip="Letter ${l}: A chose it on ${pct(L.a[l]||0)}"/>`;
+    s += `<rect x="${x0+2*bw}" y="${Y(L.b[l]||0)}" width="${bw-2}" height="${(m.t+ih)-Y(L.b[l]||0)}" fill="${SERIES.b}" data-tip="Letter ${l}: B chose it on ${pct(L.b[l]||0)} of the questions it answered"/>`;
+    s += `<text x="${m.l+i*gw+gw/2}" y="${H-14}" text-anchor="middle" style="fill:var(--ink)">${l}</text>`;
+  });
+  s += `<g><rect x="${m.l}" y="4" width="11" height="11" fill="none" stroke="var(--ink)" stroke-width="1.5"/><text x="${m.l+16}" y="14">correct answer</text><rect x="${m.l+104}" y="4" width="11" height="11" fill="${SERIES.a}"/><text x="${m.l+120}" y="14">A's choice</text><rect x="${m.l+196}" y="4" width="11" height="11" fill="${SERIES.b}"/><text x="${m.l+212}" y="14">B's choice</text></g>`;
+  return s + '</svg>';
+}
+
+/* ---------- overview ---------- */
+function renderOverview(){
+  const el = $('#tab-overview'), I = INS;
+  const av = I.a_by_verdict.independent || Object.values(I.a_by_verdict)[0];
+  const O = I.overlap && I.overlap.cells;
+  const cell = c => c.n ? `<b class="num">${c.n}</b> questions<br><span class="small muted">A right on ${pct(c.a_accuracy,0)}</span>` : '<span class="faint">none</span>';
+  const onlyC = O && O.b0c1;
+  el.innerHTML = `${P.note?`<div class="notice">${esc(P.note)}</div>`:''}
+    <h2>Does checking an agent's answers with specialist models help?</h2>
+    <div class="banner ${I.headline.tone}"><div class="big">${esc(I.headline.text)}</div></div>
+    <ul class="caveats">${I.caveats.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+    <div class="panel"><ul class="score">${I.scorecard.map(r=>`<li>
+      <span class="qid">${esc(r.id)}</span><div>${esc(r.q)}</div><div>${hbox(r.label, r.tone)}</div>
+      <div><div class="hl num">${esc(r.headline)}</div><div class="small muted">${esc(r.detail)}</div></div></li>`).join('')}</ul></div>
+    <p class="small faint" style="margin-top:8px">A verdict is a fixed rule applied to the numbers: an interval that excludes "no effect" is a finding, one that includes it is "not shown". Not shown is not the same as no effect: with this many questions a modest effect could hide inside the interval.</p>
+    <div class="grid2 gap">
+      <div class="panel card"><h3>Does the verdict predict whether the agent was right?</h3>
+        <p class="sub">The agent (A) picks one option. The verifier then labels that option. If the labels carried information, "Verified" answers would be right more often than average and "Contradicted" ones less often.</p>
+        ${verdictAccChart(av)}</div>
+      <div class="panel card"><h3>Accuracy among the answers each setup keeps</h3>
+        <p class="sub">Abstaining only helps if the answers kept are right more often than A's overall accuracy (dashed line). Whiskers are 95% intervals; the share answered is under each name.</p>
+        ${frontierChart()}</div>
+    </div>
+    <div class="cards3">
+      <div class="panel card"><h3>The answer letters</h3>
+        <p class="sub">${I.letters.prior_letter} is the correct answer in ${pct(I.letters.gold[I.letters.prior_letter],0)} of these questions, so always answering ${I.letters.prior_letter} scores ${pct(I.letters.prior_accuracy)}. The agent's choices are spread much more evenly.</p>
+        ${letterChart(I.letters)}</div>
+      <div class="panel card"><h3>Do B and C catch the same questions?</h3>
+        <p class="sub">B is the agent checking itself; C is the mandatory verifier. Cells show how many questions fall in each group and how often A's answer was right there.</p>
+        ${O ? `<table class="small"><thead><tr><th></th><th>C withholds</th><th>C answers</th></tr></thead><tbody>
+          <tr><th>B abstains</th><td>${cell(O.b1c1)}</td><td>${cell(O.b1c0)}</td></tr>
+          <tr><th>B answers</th><td>${cell(O.b0c1)}</td><td>${cell(O.b0c0)}</td></tr></tbody></table>
+          <p class="small muted" style="margin-top:10px">${onlyC && onlyC.n ? `C withheld ${onlyC.n} questions that B let through; A was wrong on ${Math.round(onlyC.n*(1-onlyC.a_accuracy))} of them. ` : ''}Groups this small are descriptive only.</p>` : '<p class="muted">No B run in this build.</p>'}</div>
+      <div class="panel card"><h3>Which tools the agent called</h3>
+        <p class="sub">MedRAX decides per question. This is descriptive: the agent's choice of tool is not random.</p>
+        <table class="small"><thead><tr><th>Agent</th><th class="r">Questions</th><th class="r">Right</th></tr></thead><tbody>
+        ${I.tools.map(t=>`<tr><td>${esc(t.group)}</td><td class="r num">${t.n}</td><td class="r num" title="95% interval ${esc(ci(t.ci95))}">${pct(t.accuracy,0)}</td></tr>`).join('')}</tbody></table>
+        <p class="small faint" style="margin-top:8px">Hover a value for its 95% interval.</p></div>
+    </div>`;
+  wire(el);
+}
+
+/* ---------- verifier audit ---------- */
+let audEns = null;
+function pcorrectChart(a){
+  const ks = ['VERIFIED','UNCERTAIN','CONFLICT','UNVERIFIABLE'], W=540,H=290,m={l:46,r:14,t:18,b:58}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const ymax = Math.min(1, Math.max(.4, ...ks.map(k => a.ci95['p_correct_'+k]?.[1] ?? a['p_correct_'+k]))*1.1);
+  const Y = v => m.t + (1-v/ymax)*ih, gw = iw/ks.length;
+  let s = svgFrame(W,H,'Share of options that were correct, by verdict');
+  for (let k=0;k<=4;k++){ const v=ymax*k/4; s += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${(100*v).toFixed(0)}%</text>`; }
+  ks.forEach((k,i) => {
+    const cx = m.l + i*gw + gw/2, p = a['p_correct_'+k], c = a.ci95['p_correct_'+k], n = a['n_'+k];
+    s += `<rect x="${cx-gw*.28}" y="${Y(p)}" width="${gw*.56}" height="${m.t+ih-Y(p)}" rx="4" fill="${SCOL[k]}" opacity=".85" data-tip="${SWORD[k]}: ${pct(p)} of ${n} options were correct<br>95% interval ${ci(c)}"/>`;
+    if (c) s += `<line x1="${cx}" x2="${cx}" y1="${Y(c[0])}" y2="${Y(c[1])}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${cx-5}" x2="${cx+5}" y1="${Y(c[0])}" y2="${Y(c[0])}" stroke="var(--ink)" stroke-width="1.6"/><line x1="${cx-5}" x2="${cx+5}" y1="${Y(c[1])}" y2="${Y(c[1])}" stroke="var(--ink)" stroke-width="1.6"/>`;
+    s += `<text x="${cx}" y="${H-m.b+18}" text-anchor="middle" style="fill:var(--ink)">${SWORD[k]}</text><text x="${cx}" y="${H-m.b+33}" text-anchor="middle" class="faint">${n} options</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${Y(a.base_rate)}" y2="${Y(a.base_rate)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  return s + '</svg>';
+}
+function aurocStrip(a){
+  const W=520,H=96,m={l:20,r:20,t:26,b:34}, iw=W-m.l-m.r, X = v => m.l + v*iw, c = a.ci95.auroc, y = 44;
+  let s = svgFrame(W,H,'AUROC of the support score with its interval');
+  [0,.25,.5,.75,1].forEach(v => s += `<line x1="${X(v)}" x2="${X(v)}" y1="${y-8}" y2="${y+8}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-12}" text-anchor="middle">${v.toFixed(2)}</text>`);
+  s += `<line x1="${X(0)}" x2="${X(1)}" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="2"/><line x1="${X(.5)}" x2="${X(.5)}" y1="${y-16}" y2="${y+16}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${X(.5)}" y="14" text-anchor="middle">chance</text>`;
+  s += `<line x1="${X(c[0])}" x2="${X(c[1])}" y1="${y}" y2="${y}" stroke="${SERIES.a}" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="${X(a.auroc)}" cy="${y}" r="8" fill="${SERIES.a}" stroke="var(--panel)" stroke-width="2" data-tip="AUROC ${a.auroc.toFixed(3)}<br>95% interval ${c[0].toFixed(3)} to ${c[1].toFixed(3)}"/>`;
+  return s + '</svg>';
+}
+function renderAudit(){
+  const el = $('#tab-audit'), ens = Object.keys(AUD);
+  if (!audEns || !AUD[audEns]) audEns = AUD.independent ? 'independent' : ens[0];
+  const a = AUD[audEns], pol = P.policy;
+  const gold = ['VERIFIED','UNCERTAIN','CONFLICT','UNVERIFIABLE'];
+  const fl = pol && pol.grid ? (pol.grid_is_flat ?? (new Set(pol.grid.map(g => g.coverage+'|'+g.selective_accuracy)).size === 1)) : null;
+  const rounds = a ? `${a.n_options} options from ${a.n_questions} questions and ${a.n_cases} cases` : '';
+  el.innerHTML = `<h2>Is the verifier informative about which option is right?</h2>
+    <p class="muted">The pipeline verifies all six options of every question, not only the one the agent picked. Together with the answer key this tests the verifier on its own, whatever the agent chose and however weak the backbone is: options it confirms should be correct more often than one in six, options it contradicts less often.</p>
+    ${a ? `<div class="ctl" ${ens.length<2?'hidden':''}><div class="seg" role="group" aria-label="Specialist ensemble">${ens.map(e=>`<button aria-pressed="${e===audEns}" data-e="${e}">${e==='independent'?'Independent (3 classifiers)':'Full (4 classifiers)'}</button>`).join('')}</div><span class="small faint">${esc(rounds)}</span></div>
+    <div class="grid2">
+      <div class="panel card"><h3>How often an option was correct, by verdict</h3><p class="sub">Dashed line: chance, one option in six (${pct(a.base_rate)}). Whiskers: 95% intervals over whole cases.</p>${pcorrectChart(a)}</div>
+      <div class="panel card"><h3>Can the support score rank the correct option first?</h3>
+        <p class="sub">AUROC is the chance that a randomly chosen correct option gets a higher support score than a randomly chosen wrong one. 0.5 is a coin flip; 1.0 is perfect. Computed over the ${a.n_scored_options} options that had a score.</p>
+        ${aurocStrip(a)}
+        <div class="figures" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0"><div><div class="v num">${a.auroc.toFixed(2)}</div><div class="l">AUROC</div><div class="c">95% interval ${a.ci95.auroc[0].toFixed(2)} to ${a.ci95.auroc[1].toFixed(2)}</div></div>
+        <div><div class="v num">${pts(a.verified_minus_conflict)}</div><div class="l">points: verified minus contradicted</div><div class="c">${ci(a.ci95.verified_minus_conflict.map(x=>x), x=>pts(x))}</div></div></div></div>
+    </div>
+    <div class="grid2 gap">
+      <div class="panel card"><h3>What the verifier said about the correct option</h3>
+        <p class="sub">Only the correct option of each question, ${a.n_questions} in all.</p>
+        <div class="stack">${gold.map(k=>`<span style="width:${100*a['gold_'+k]}%;background:${SCOL[k]}" title="${SWORD[k]} ${pct(a['gold_'+k])}"></span>`).join('')}</div>
+        <div class="legend" style="margin:0">${gold.map(k=>`<div>${chip(k==='UNCERTAIN'?'UNCERTAIN':k)} <span class="num">${pct(a['gold_'+k])}</span></div>`).join('')}</div>
+        <p class="small muted" style="margin-top:10px">The correct option was contradicted in ${a.gold_CONFLICT_cases} of ${a.n_cases} cases, so the ${pct(a.gold_CONFLICT)} figure rests on few independent examples.</p></div>
+      <div class="panel card"><h3>Does it confirm wrong options too?</h3>
+        <p class="sub">A verifier that checks whether a finding is present, not whether it answers the question, would confirm every option that is true of the image.</p>
+        <div class="figures" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 10px"><div><div class="v num">${pct(a.questions_with_2plus_verified,0)}</div><div class="l">of questions have two or more verified options</div><div class="c">95% interval ${ci(a.ci95.questions_with_2plus_verified, x=>pct(x,0))}</div></div>
+        <div><div class="v num">${pct(a.gold_verified_with_other_verified,0)}</div><div class="l">when the correct option is verified, another option is too</div><div class="c">95% interval ${ci(a.ci95.gold_verified_with_other_verified, x=>pct(x,0))}</div></div></div>
+        <p class="small muted">The verifier's own pick (the only verified option) exists for ${pct(a.pick_coverage)} of questions and is right on ${pct(a.pick_accuracy)} of those (interval ${ci(a.ci95.pick_accuracy)}). This fits the idea that distractors true of the image are confirmed as well; it does not prove it.</p></div>
+    </div>` : '<p class="muted">No option audit in this build. Run <code>python -m mverify.bench.option_audit</code> (the notebook does it).</p>'}
+    <div class="grid2 gap">
+      ${DA ? `<div class="panel card"><h3>What limits the verifier: the data</h3>
+        <p class="sub">Whole test split, ${DA.n_questions} questions and ${DA.n_images} images. The specialists only read frontal chest radiographs.</p>
+        <div class="fun"><span>Questions with a frontal image</span><span class="track"><i style="width:${100*DA.questions_with_frontal_image}%"></i></span><b class="num">${pct(DA.questions_with_frontal_image,0)}</b></div>
+        <div class="fun"><span>Correct option has a checkable claim</span><span class="track"><i style="width:${100*DA.correct_option_checkable}%"></i></span><b class="num">${pct(DA.correct_option_checkable,0)}</b></div>
+        <div class="fun"><span>Images that pass the input check</span><span class="track"><i style="width:${100*DA.images_pass_guard}%"></i></span><b class="num">${pct(DA.images_pass_guard,0)}</b></div>
+        <p class="small muted" style="margin:12px 0 4px">Reasons images fail the check (an image can fail for more than one; counts of images, of ${DA.n_images}):</p>
+        ${Object.entries(DA.guard_fail_reasons).sort((x,y)=>y[1]-x[1]).map(([r,n])=>`<div class="fun"><span>${esc(r)}</span><span class="track"><i class="bad" style="width:${100*n/DA.n_images}%"></i></span><b class="num">${n}</b></div>`).join('')}</div>` : ''}
+      ${pol && pol.grid ? `<div class="panel card"><h3>How the thresholds were chosen</h3>
+        <p class="sub">${esc(pol.rule || '')}. Tuning split: ${pol.n_tune_questions} questions. Each cell: share answered / accuracy when answering.</p>
+        ${(() => { const ms = [...new Set(pol.grid.map(g=>g.margin))].sort((x,y)=>x-y), vs = [...new Set(pol.grid.map(g=>g.min_vote_frac))].sort((x,y)=>x-y);
+          const at = (m,v) => pol.grid.find(g => g.margin===m && g.min_vote_frac===v);
+          const ch = pol.chosen || pol.policy || {};
+          return `<table class="hm"><thead><tr><th>margin \\ votes</th>${vs.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${ms.map(m=>`<tr><th>${m}</th>${vs.map(v=>{const g=at(m,v); const on=ch.margin===m&&ch.min_vote_frac===v; return g?`<td style="${on?'outline:2px solid var(--accent);':''}" class="num">${pct(g.coverage,0)} / ${pct(g.selective_accuracy,0)}</td>`:'<td></td>';}).join('')}</tr>`).join('')}</tbody></table>`; })()}
+        ${fl ? `<p class="small" style="margin-top:12px;color:var(--warn-ink)"><b>Every setting gave the same result</b>, so the chosen thresholds (outlined) come from the tie-break rule, not from evidence. The tuning step did not discriminate; this is not yet explained.</p>` : `<p class="small muted" style="margin-top:12px">The chosen setting is outlined.</p>`}</div>` : ''}
+    </div>`;
+  el.querySelectorAll('.seg button').forEach(b => b.onclick = () => { audEns = b.dataset.e; renderAudit(); });
+  wire(el);
+}
+
+/* ---------- questions ---------- */
+const QF = {text:'', cat:'', a:'', v:'', b:'', c:'', shown:100};
+function qRows(){
+  const ex = Object.fromEntries((D.bench_examples||[]).map(q => [q.question_id, q]));
+  const ens = TBL.questions.some(q => q.v.independent) ? 'independent' : 'full';
+  return TBL.questions.map(q => {
+    const e = ex[q.id], chosen = (q.v[ens]||{})[q.a.letter];
+    return {q, e, ens, st: chosen ? chosen.s : 'UNVERIFIABLE', stem: e ? e.stem : (q.stem||''), cwith: !q.c[ens].mid};
+  });
+}
+function renderQuestions(){
+  const el = $('#tab-questions'), all = qRows(), cats = [...new Set(TBL.questions.flatMap(q => q.cats))].sort();
+  const keep = r => (!QF.text || (r.q.id+' '+r.stem).toLowerCase().includes(QF.text.toLowerCase())) && (!QF.cat || r.q.cats.includes(QF.cat))
+    && (!QF.a || (QF.a==='right') === r.q.a.correct) && (!QF.v || r.st === QF.v)
+    && (!QF.b || !r.q.b || (QF.b==='abstains') === r.q.b.abstained) && (!QF.c || (QF.c==='withholds') === r.cwith);
+  const rows = all.filter(keep), vis = rows.slice(0, QF.shown);
+  const sel = (id, opts, v) => `<select id="${id}" aria-label="${id}">${opts.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  el.innerHTML = `<h2>Every question in the run</h2>
+    <p class="muted">${TBL.n} questions. Filter to find where the verifier and the agent agree or disagree, then open a row to see what the verifier read from each of the six options.</p>
+    <div class="ctl"><input id="qf-text" type="search" placeholder="Search question or id" value="${esc(QF.text)}" aria-label="Search">
+      ${sel('qf-cat', [['', 'Any category'], ...cats.map(c=>[c,c])], QF.cat)}
+      ${sel('qf-a', [['', 'Agent right or wrong'], ['right','Agent was right'], ['wrong','Agent was wrong']], QF.a)}
+      ${sel('qf-v', [['', 'Any verdict on its answer'], ...['VERIFIED','UNCERTAIN','CONFLICT','UNVERIFIABLE'].map(k=>[k,SWORD[k]])], QF.v)}
+      ${sel('qf-b', [['', 'B: any'], ['abstains','B abstains'], ['answers','B answers']], QF.b)}
+      ${sel('qf-c', [['', 'C: any'], ['withholds','C withholds'], ['answers','C answers']], QF.c)}
+      <span class="count num">${rows.length} of ${all.length}</span></div>
+    <div class="panel scroll"><table class="q"><thead><tr><th>Question</th><th>Categories</th><th>Key</th><th>Agent chose</th><th>Verdict on its answer</th><th>B</th><th>C</th></tr></thead><tbody>
+    ${vis.map((r,i) => `<tr class="row" data-i="${i}"><td><span class="stem">${r.stem ? esc(r.stem) : '<span class="faint">'+esc(r.q.id)+'</span>'}</span></td>
+      <td class="small faint">${esc(r.q.cats.join(', '))}</td><td class="num">${esc(r.q.gold)}</td>
+      <td class="num ${r.q.a.correct?'ok':'no'}">${esc(r.q.a.letter||'–')} ${r.q.a.correct?'✓':'✕'}</td><td>${chip(r.st,1)}</td>
+      <td class="small">${r.q.b ? (r.q.b.abstained ? 'abstains' : esc(r.q.b.letter)+' '+(r.q.b.correct?'✓':'✕')) : '–'}</td>
+      <td class="small">${r.cwith ? 'withholds' : 'answers'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No question matches these filters.</td></tr>'}
+    </tbody></table></div>
+    ${rows.length > vis.length ? `<p><button class="seg" style="padding:8px 16px;cursor:pointer" id="more">Show ${Math.min(100, rows.length-vis.length)} more</button></p>` : ''}`;
+  const rerender = () => { QF.shown = 100; renderQuestions(); };
+  $('#qf-text').oninput = e => { QF.text = e.target.value; const p = e.target.selectionStart; rerender(); const t = $('#qf-text'); t.focus(); t.setSelectionRange(p,p); };
+  [['qf-cat','cat'],['qf-a','a'],['qf-v','v'],['qf-b','b'],['qf-c','c']].forEach(([id,k]) => $('#'+id).onchange = e => { QF[k] = e.target.value; rerender(); });
+  if ($('#more')) $('#more').onclick = () => { QF.shown += 100; renderQuestions(); };
+  el.querySelectorAll('tr.row').forEach(tr => tr.onclick = () => {
+    const nxt = tr.nextElementSibling;
+    if (nxt && nxt.classList.contains('open-row')) { nxt.remove(); return; }
+    const r = vis[+tr.dataset.i], d = document.createElement('tr'); d.className = 'open-row';
+    d.innerHTML = `<td colspan="7">${qDetail(r)}</td>`; tr.after(d); wire(d);
+  });
+}
+function qDetail(r){
+  const q = r.q, V = q.v[r.ens] || {}, ex = r.e;
+  const letters = Object.keys(V).length ? Object.keys(V) : 'ABCDEF'.split('');
+  const opts = ex ? ex.options : q.options;
+  let h = '';
+  if (ex && ex.images && ex.images.length) h += `<div class="films ${ex.images.length>1?'two':''}" style="max-width:420px;background:#000;padding:8px;border-radius:8px;margin-bottom:10px">${ex.images.map(i=>film(i)).join('')}</div>`;
+  if (r.stem) h += `<p style="max-width:90ch"><b>${esc(r.stem)}</b></p>`;
+  h += `<ul class="opts">${letters.map(L => { const o = V[L] || {s:'UNVERIFIABLE'};
+    const reads = (o.claims||[]).map(c => `${c[1]===false?'no ':''}${esc(c[0])}${c[2]?' ('+esc((WORD[c[2]]||c[2]).toLowerCase())+')':''}`).join('; ');
+    return `<li class="${L===q.gold?'key':''} ${L===q.a.letter?'pick':''}"><b>${L}</b><span>${opts && opts[L] ? esc(opts[L]) : '<span class="muted">option text not stored in this build</span>'}
+      <span class="read">${reads ? 'Verifier read: '+reads : esc(o.why||'')}${o.x!=null?' · support score '+o.x.toFixed(2):''}</span></span>${chip(o.s)}</li>`; }).join('')}</ul>
+    <p class="small faint">Outlined: answer key. Shaded: the agent's choice. ${q.b ? 'B ' + (q.b.abstained ? 'abstained (forced letter '+esc(q.b.letter)+').' : 'chose '+esc(q.b.letter)+'.') : ''} Tools called: ${q.a.tools.length ? esc(q.a.tools.join(', ')) : 'none'}.</p>`;
+  if (ex && ex.trace) h += `<details><summary class="small">Agent's reasoning</summary><pre style="white-space:pre-wrap;font-size:12px;background:var(--panel);padding:10px;border-radius:6px;max-height:260px;overflow:auto">${esc(ex.trace)}</pre></details>`;
+  return h;
+}
+
+/* ---------- reading guide ---------- */
+function glossary(){
+  return `<h3 style="margin-top:24px">Reading the numbers</h3><dl class="glossary">
+    <dt>Accuracy</dt><dd>Questions where the answer the agent would give if forced to pick a letter matches the answer key, divided by all questions.</dd>
+    <dt>Coverage</dt><dd>The share of questions a setup answers instead of abstaining.</dd>
+    <dt>Accuracy when answering</dt><dd>Among the questions a setup answers, how many are right. It is easy to raise by answering less, which is why coverage is always shown with it.</dd>
+    <dt>Abstention precision</dt><dd>Among the questions a setup withholds, the share the agent would have got wrong. Withholding at random would give the agent's overall error rate; only the excess over that shows skill.</dd>
+    <dt>Risk–coverage curve</dt><dd>Answers sorted from best supported to worst supported; the curve shows the error rate among the top k answers as k grows. A curve below the dashed random line means the ordering removes errors.</dd>
+    <dt>AUROC</dt><dd>The chance that a correct option gets a higher score than a wrong one. 0.5 is chance, 1.0 is perfect.</dd>
+    <dt>95% interval</dt><dd>The range of values that remained plausible after resampling whole cases 1,000 times. Questions about one case share images and are not independent, so cases, not questions, are resampled.</dd>
+    <dt>Verified, Unsure, Contradicted, No tool</dt><dd>The verifier's labels for an answer: every checkable claim confirmed; specialists split or too close to call; a claim confidently contradicted; nothing in the answer is something the specialists can check.</dd></dl>`;
+}
 
 /* ---------- cases ---------- */
 let cur = 0, runIdx = 0, showCt = true;
@@ -410,20 +740,20 @@ function rcChart(){
   for (let k=0;k<=4;k++){ const v=maxR*k/4; s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${(100*v).toFixed(0)}%</text>`; }
   [0,.25,.5,.75,1].forEach(v=> s+=`<text x="${X(v)}" y="${H-20}" text-anchor="middle">${(100*v).toFixed(0)}%</text>`);
   s += `<text x="${m.l+iw/2}" y="${H-3}" text-anchor="middle">coverage (share of questions answered)</text>`;
-  const cols = ['#257de0','#f47230'];
+  const cols = names.map(n => n==='full' ? SERIES.b : SERIES.a);
   names.forEach((n,j) => {
     const r = rc[n].aurc_random;
     s += `<line x1="${X(0)}" x2="${X(1)}" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--ink3)" stroke-dasharray="5 4"/>`;
     s += `<polyline fill="none" stroke="${cols[j]}" stroke-width="2" points="${rc[n].curve.map(p=>`${X(p[0])},${Y(p[1])}`).join(' ')}"/>`;
   });
-  s += `<text x="${X(0)+6}" y="${Y(rc[names[0]].aurc_random)-6}">random withholding</text>`;
+  s += `<text x="${X(1)-4}" y="${Y(rc[names[0]].aurc_random)+16}" text-anchor="end">random withholding</text>`;
   return s + '</svg><div class="legend" style="margin-top:4px">' + names.map((n,j)=>`<div><span style="display:inline-block;width:16px;height:2px;background:${cols[j]}"></span>${esc(n)} ensemble</div>`).join('') + '</div>';
 }
 function renderBench(){
   const el = $('#tab-bench');
   if (!R){
     el.innerHTML = `<div class="panel empty"><h2>No benchmark numbers in this build</h2>
-      <p>Run the Colab notebook <code>colab/medrax_verified.ipynb</code>. It runs MedRAX (setups A and B) on the frozen ChestAgentBench subset, then the verifier (setup C), and writes <code>results/results.json</code>. Rebuild this page with <code>python -m mverify.demo.build --results results/results.json</code>.</p></div>`;
+      <p>This is the offline sample page. Run the Colab notebook <code>colab/medrax_verified.ipynb</code>: it runs MedRAX (setups A and B) on a frozen ChestAgentBench subset, then the verifier (setup C), and writes a stage folder under <code>results/</code>. Commit that folder; the page rebuilds itself from it.</p></div>`;
     return;
   }
   const S = R.setups, A = S['A: MedRAX'];
@@ -444,27 +774,29 @@ function renderBench(){
     <div class="grid2">
       <div class="panel" style="padding:16px 18px"><h3>All setups</h3>
         <table><thead><tr><th>Setup</th><th class="r">Accuracy</th><th class="r">Answered</th><th class="r">Accuracy when answering</th><th class="r">Δ vs A</th></tr></thead><tbody>
-        ${Object.entries(S).map(([k,s])=>`<tr><td>${esc(setupName(k))}</td><td class="r num">${pct(s.accuracy)}</td><td class="r num">${pct(s.coverage)}</td><td class="r num">${pct(s.selective_accuracy)}</td><td class="r num small">${s.delta_selective_vs_A_ci95?`${(100*s.delta_selective_vs_A_ci95[0]).toFixed(1)} to ${(100*s.delta_selective_vs_A_ci95[1]).toFixed(1)} pts`:''}</td></tr>`).join('')}
+        ${Object.entries(S).map(([k,s])=>`<tr><td>${esc(setupName(k))}</td><td class="r num">${pct(s.accuracy)}</td><td class="r num">${pct(s.coverage)}</td><td class="r num">${pct(s.selective_accuracy)}</td><td class="r num small" style="white-space:nowrap">${s.delta_selective_vs_A_ci95?`${(100*s.delta_selective_vs_A_ci95[0]).toFixed(1)} to ${(100*s.delta_selective_vs_A_ci95[1]).toFixed(1)} pts`:''}</td></tr>`).join('')}
         </tbody></table>
         <p class="small faint">Δ vs A: 95% interval of the change in accuracy-when-answering. Always B shows the answer-letter prior.</p>
       </div>
-      <div class="panel" style="padding:16px 18px"><h3>Risk as the verifier withholds more</h3>
+      <div>
+        <div class="panel" style="padding:16px 18px"><h3>Risk as the verifier withholds more</h3>
         ${rcChart()}
         <p class="small faint">Answers ordered by verifier support, most confirmed first. Below the dashed line means the verifier removes errors better than chance. Area under curve: ${Object.entries(R.risk_coverage).map(([n,r])=>`${esc(n)} ${(100*r.aurc).toFixed(1)}% vs random ${(100*r.aurc_random).toFixed(1)}%`).join('; ')}.</p>
       </div>
-    </div>
-    <div class="grid2" style="margin-top:24px">
-      <div class="panel" style="padding:16px 18px"><h3>What the verifier could check</h3>
+
+      <div class="panel" style="padding:16px 18px;margin-top:24px"><h3>What the verifier could check</h3>
         <div class="bar" style="height:14px;margin:12px 0">${order.filter(k=>vc[k]).map(k=>`<span style="width:${100*vc[k]}%;background:${vcol[k]}" title="${k} ${pct(vc[k])}"></span>`).join('')}</div>
         <div class="legend" style="margin:0">${order.map(k=>`<div>${chip(k)} <span class="num">${pct(vc[k]||0)}</span></div>`).join('')}</div>
         <p class="small faint">Share of A's chosen answers by verdict. "No tool": the option names something outside the specialists' vocabulary, or no image passed the frontal-radiograph check; those answers pass through unchanged except under the strict policy.</p>
       </div>
-      <div class="panel" style="padding:16px 18px"><h3>By question category</h3>
+      </div>
+    </div>
+    <div class="panel scroll" style="padding:16px 18px;margin-top:24px"><h3>By question category</h3>
         <table><thead><tr><th>Category</th><th class="r">n</th><th class="r">A</th><th class="r">C answers</th><th class="r">C when answering</th></tr></thead><tbody>
         ${Object.entries(R.per_category).map(([c,v])=>`<tr><td>${esc(c)}</td><td class="r num">${v['A: MedRAX'].n}</td><td class="r num">${pct(v['A: MedRAX'].accuracy)}</td><td class="r num">${pct(v[pick].coverage)}</td><td class="r num">${pct(v[pick].selective_accuracy)}</td></tr>`).join('')}
         </tbody></table><p class="small faint">Questions can carry several categories, so rows overlap.</p></div>
-    </div>
-    ${D.bench_examples?.length ? `<div class="panel" style="padding:16px 18px;margin-top:24px"><h3>Example questions</h3>${D.bench_examples.map(benchQ).join('')}<p class="small faint" style="margin-top:12px">Questions and images: ChestAgentBench (Fallahpour et al., MedRAX, ICML 2025), built from Eurorad cases (European Society of Radiology). Eurorad material is licensed CC BY-NC-SA 4.0; this page reproduces it non-commercially under the same licence.</p></div>` : ''}`;
+
+    ${(!TBL && D.bench_examples?.length) ? `<div class="panel" style="padding:16px 18px;margin-top:24px"><h3>Example questions</h3>${D.bench_examples.map(benchQ).join('')}<p class="small faint" style="margin-top:12px">Questions and images: ChestAgentBench (Fallahpour et al., MedRAX, ICML 2025), built from Eurorad cases (European Society of Radiology). Eurorad material is licensed CC BY-NC-SA 4.0; this page reproduces it non-commercially under the same licence.</p></div>` : ''}`;
 }
 function benchQ(q){
   const st = q.verifier[q.a_pred]?.status || 'UNVERIFIABLE';
@@ -501,12 +833,21 @@ function renderMethod(){
       <li>Classifier scores are threshold-normalised, not calibrated probabilities.</li>
       <li>Research prototype. Not for clinical use.</li>
     </ol>
+    ${glossary()}
     <p class="small faint">MedRAX commit ${esc(D.meta.medrax_commit.slice(0,10))}. Sample images: NIH ChestX-ray14, TorchXRayVision test images, covid-chestxray-dataset (Radiopaedia cases, CC BY-NC-SA).</p>`;
 }
 
 caseList(); renderCase(); renderBench(); renderMethod();
-if (D.longitudinal) renderLong(); else document.querySelector('nav.tabs button[data-tab="long"]').hidden = true;
-const h = location.hash.slice(1); if (h) document.querySelector(`nav.tabs button[data-tab="${h}"]`)?.click();
+if (D.longitudinal) renderLong();
+if (INS) renderOverview();
+const hasAudit = Object.keys(AUD).length || DA || (P.policy && P.policy.grid);
+if (hasAudit) renderAudit();
+if (TBL) renderQuestions();
+const HAS = {overview:!!INS, audit:!!hasAudit, questions:!!TBL, long:!!D.longitudinal, bench:true, cases:true, method:true};
+document.querySelectorAll('nav.tabs button').forEach(b => { if (!HAS[b.dataset.tab]) b.hidden = true; });
+const h = location.hash.slice(1);
+const first = (HAS[h] ? h : INS ? 'overview' : 'cases');
+document.querySelector(`nav.tabs button[data-tab="${first}"]`).click();
 </script>
 </body>
 </html>

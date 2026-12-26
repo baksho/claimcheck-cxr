@@ -111,12 +111,14 @@ Putting results into the repo:
 
 ```bash
 unzip for_repo/<model>.zip -d tmp/
-cp -r tmp/smoke/*  results/smoke/        # index.html, results.json, policy.json, demo_data.json
+cp -r tmp/smoke/*  results/smoke/        # index.html, results.json, questions.json, policy.json, demo_data.json, audit files
 python scripts/results_table.py results/smoke/results.json --stage smoke   # rewrites the README block
 # later:  ... results/full/ ... --stage full
 ```
 
 `results_table.py` writes only what is in `results.json`.
+
+The page (`mverify/demo/build.py`) is rebuilt from these files by `.github/workflows/pages.yml` after each push, so committing a stage is all that is needed to update it. How the page decides each verdict (fixed rules in `mverify/bench/insights.py`): Q1, Q3 and Q7 are "helps" or "hurts" only when the 95% case-clustered interval excludes the no-effect value (0 for differences, 0.5 for AUROC); Q2 compares the two setups' interval of change; Q4 to Q6 are descriptive. The headline sentence is derived from Q1, Q3 and Q7 only.
 
 Without a GPU, the verifier and the demo page run on CPU (see the README); only setups A and B
 need the backbone.

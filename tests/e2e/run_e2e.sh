@@ -27,8 +27,11 @@ python -m mverify.bench.analyze --run-a runs/A_test.jsonl --run-b runs/B_test.js
 python -m mverify.bench.option_audit --run runs/A_test.jsonl --ver runs/V_independent_A_test.jsonl --out results/option_audit.json > /dev/null
 python -m mverify.demo.export --vlm openai --model mock --base-url http://127.0.0.1:8765/v1 --bench-examples --bench-data data \
   --bench-run-a runs/A_test.jsonl --bench-run-b runs/B_test.jsonl --bench-ver runs/V_independent_A_test.jsonl --out results/demo.json
-python -m mverify.demo.build --demo results/demo.json --results results/results.json --policy results/policy.json \
-  --results-note "Pipeline test with a mock model: not real results." --out demo_test.html
+mkdir -p results/e2e && cp results/results.json results/policy.json results/demo.json results/e2e/ 2>/dev/null
+cp results/demo.json results/e2e/demo_data.json
+python -m mverify.bench.export_table --run-a runs/A_test.jsonl --run-b runs/B_test.jsonl --ver-full runs/V_full_A_test.jsonl \
+  --ver-indep runs/V_independent_A_test.jsonl --data-dir data --stage e2e --out results/e2e/questions.json
+python -m mverify.demo.build --stage-dir results/e2e --results-note "Pipeline test with a mock model: not real results." --out demo_test.html
 python - <<'PY'
 import json
 r = json.load(open("results/results.json")); n = r["n_questions"]

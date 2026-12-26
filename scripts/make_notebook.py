@@ -19,7 +19,7 @@ What to expect: an open 7B model will score well below the paper's GPT-4o number
 code("""
 from google.colab import drive
 drive.mount('/content/drive')
-DRIVE_DIR = '/content/drive/MyDrive/medrax_verified'   # holds medrax-verified.zip; results go here. Spaces are fine.
+DRIVE_DIR = '/content/drive/MyDrive/medrax_verified'   # results go here (and claimcheck-cxr.zip, only if REPO_URL is empty). Spaces are fine.
 import os, shutil, subprocess, json
 os.makedirs(DRIVE_DIR, exist_ok=True)
 # Shell commands split paths at spaces ("Colab Notebooks"), so they use a space-free link to the Drive folder.
@@ -44,16 +44,18 @@ sh('nvidia-smi --query-gpu=name,memory.total --format=csv')
 """)
 md("""
 ## 1. Code
-Put `medrax-verified.zip` in the Drive folder set as `DRIVE_DIR` above (or set `REPO_URL` if you pushed it to GitHub). MedRAX is cloned at the pinned commit and its imports are checked at the end of the install. All heavy work runs in subprocesses, so no runtime restart is needed.
+The code is cloned from `REPO_URL` (the GitHub repo). If the repo is not up to date yet, set `REPO_URL` to an empty string and put `claimcheck-cxr.zip` in the Drive folder set as `DRIVE_DIR` above. MedRAX is cloned at the pinned commit and its imports are checked at the end of the install. All heavy work runs in subprocesses, so no runtime restart is needed.
 """)
 code("""
-REPO_URL = ''   # e.g. 'https://github.com/<you>/medrax-verified.git'; leave empty to use the zip on Drive
+REPO_URL = 'https://github.com/baksho/claimcheck-cxr.git'   # set to '' to use claimcheck-cxr.zip from the Drive folder instead
+CODE = '/content/claimcheck-cxr'
 if REPO_URL:
-    sh(f'rm -rf /content/medrax-verified && git clone -q {REPO_URL} /content/medrax-verified')
+    sh(f'rm -rf {CODE} && git clone -q {REPO_URL} {CODE}')
 else:
-    assert os.path.exists(f'{WORK}/medrax-verified.zip'), f'medrax-verified.zip not found in {DRIVE_DIR}'
-    sh(f'rm -rf /content/medrax-verified && unzip -q -o {WORK}/medrax-verified.zip -d /content/')
-os.chdir('/content/medrax-verified')
+    assert os.path.exists(f'{WORK}/claimcheck-cxr.zip'), f'claimcheck-cxr.zip not found in {DRIVE_DIR}'
+    sh(f'rm -rf {CODE} && unzip -q -o {WORK}/claimcheck-cxr.zip -d /content/')
+assert os.path.exists(f'{CODE}/mverify/bench/option_audit.py'), 'this copy of the code is older than the notebook: push the latest commit or use the zip'
+os.chdir(CODE)
 sh('bash scripts/setup_medrax.sh /content/MedRAX')     # ends with "imports OK: ..." or stops with the error
 sh('python -m pytest -q tests/test_logic.py tests/test_mc.py')
 """)
@@ -170,10 +172,17 @@ def run_stats(path):
           f"acc={(df.pred_forced==df.answer).mean():.3f}  s/q={df.duration.mean():.1f}  tools/q={df.tools_used.map(len).mean():.1f}")
     return df
 
-def option_audit(runs, res):
-    # Is the verifier informative about which option is correct, whatever the agent chose? Needs only the run files.
+def option_audit(runs, res, note=None):
+    # Everything the results page needs that comes from run files alone (no GPU, no model): the option audit,
+    # the per-question table, the data audit, and then the page itself. `note` replaces the default banner.
     for ens in ['independent', 'full']:
         sh(f'python -m mverify.bench.option_audit --run {runs}/A_test.jsonl --ver {runs}/V_{ens}_A_test.jsonl --out {res}/option_audit_{ens}.json')
+    sh(f'python -m mverify.bench.export_table --run-a {runs}/A_test.jsonl --run-b {runs}/B_test.jsonl --ver-full {runs}/V_full_A_test.jsonl '
+       f'--ver-indep {runs}/V_independent_A_test.jsonl --data-dir {DATA} --stage {os.path.basename(res)} --out {res}/questions.json')
+    if os.path.exists(f'{WORK}/results/audit_test.json'):
+        shutil.copy(f'{WORK}/results/audit_test.json', f'{res}/audit_test.json')
+    if os.path.exists(f'{res}/demo_data.json'):
+        sh(f'python -m mverify.demo.build --stage-dir {res} --out {res}/index.html' + (f' --results-note "{note}"' if note else ''))
 
 def pipeline(split_file, runs, res, note, seed_from=None):
     # A (tune, test) -> B (test) -> tune policy -> verify = C -> analyze -> demo page
@@ -198,12 +207,10 @@ def pipeline(split_file, runs, res, note, seed_from=None):
     sh(f'python -m mverify.bench.verify_runs --data-dir {DATA} --run {runs}/B_test.jsonl --ensemble independent --policy {res}/policy.json --out {runs}/V_independent_B_test.jsonl')
     sh(f'python -m mverify.bench.analyze --run-a {runs}/A_test.jsonl --run-b {runs}/B_test.jsonl --ver-full {runs}/V_full_A_test.jsonl '
        f'--ver-indep {runs}/V_independent_A_test.jsonl --ver-b {runs}/V_independent_B_test.jsonl --out {res}/results.json')
-    option_audit(runs, res)
     # demo page: sample cases read by the same model, benchmark numbers, worked ChestAgentBench examples
     sh(f'python -m mverify.demo.export --vlm openai --model {MODEL} --base-url {BASE_URL} --ensemble independent --bench-examples '
        f'--bench-data {DATA} --bench-run-a {runs}/A_test.jsonl --bench-run-b {runs}/B_test.jsonl --bench-ver {runs}/V_independent_A_test.jsonl --out {res}/demo_data.json')
-    sh(f'python -m mverify.demo.build --demo {res}/demo_data.json --results {res}/results.json --policy {res}/policy.json '
-       f'--results-note "{note}" --out {res}/index.html')
+    option_audit(runs, res, note)   # option audit, question table, data audit, then the page
     r = json.load(open(f'{res}/results.json'))
     print(f"\\n{r['n_questions']} test questions / {r['n_cases']} cases")
     for k, v in r['setups'].items():
@@ -231,8 +238,8 @@ pipeline(SMOKE_SPLIT, SMOKE_RUNS, SMOKE_RES,
          note=f"Smoke run: {n_sm} ChestAgentBench test questions, backbone {MODEL}. Small sample, wide intervals; not the final benchmark.")
 """)
 md("""
-### Option audit for a run that is already finished
-The pipeline above now runs this itself. If your Stage 1 finished before this step existed, run this cell: it needs only the saved run files (no GPU, a few seconds) and writes `option_audit_independent.json` and `option_audit_full.json` next to the results. It asks whether the verifier can tell the correct option from the wrong ones, which does not depend on how good the backbone is.
+### Rebuild the page for a run that is already finished
+The pipeline above now runs this itself. If your Stage 1 finished before these steps existed, run this cell: it needs only the saved run files (no GPU, a few seconds). It writes the option audit, the per-question table and a rebuilt `index.html` next to your results, and keeps your real model's text in the Cases tab. It asks whether the verifier can tell the correct option from the wrong ones, which does not depend on how good the backbone is.
 """)
 code("""
 option_audit(SMOKE_RUNS, SMOKE_RES)
@@ -271,12 +278,10 @@ for stage in ['smoke', 'full']:
     res = f'{WORK}/results/{TAG}/{stage}'
     if os.path.exists(f'{res}/index.html'):
         os.makedirs(f'{OUT}/{stage}', exist_ok=True)
-        for f in ['index.html', 'results.json', 'policy.json', 'demo_data.json', 'option_audit_independent.json', 'option_audit_full.json']:
+        for f in ['index.html', 'results.json', 'policy.json', 'demo_data.json', 'questions.json', 'audit_test.json', 'option_audit_independent.json', 'option_audit_full.json']:
             if os.path.exists(f'{res}/{f}'):
                 shutil.copy(f'{res}/{f}', f'{OUT}/{stage}/{f}')
         print('copied', stage)
-if os.path.exists(f'{WORK}/results/audit_test.json'):
-    shutil.copy(f'{WORK}/results/audit_test.json', OUT)
 sh(f'cd {WORK}/for_repo && rm -f {TAG}.zip && zip -qr {TAG}.zip {TAG}')
 files.download(f'{WORK}/for_repo/{TAG}.zip')
 """)

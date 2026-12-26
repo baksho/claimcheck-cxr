@@ -7,10 +7,12 @@
 > Research prototype. Not a medical device and not for clinical use.
 
 <p align="center">
-  <img src="docs/img/smoke-cases.png" alt="Demo page, Cases tab: a gemma4:e4b read is contradicted by the specialists and the agent abstains" width="900">
+  <img src="docs/img/page-overview.png" alt="Results page, Overview tab: the seven research questions with a fixed-rule verdict each, and the main charts" width="900">
 </p>
 
-*The demo page built by the Stage 1 smoke run (`results/smoke/index.html`). The VLM text is a real `gemma4:e4b` read of the bundled sample image; the specialists contradict its "normal heart size" and the agent abstains. The four sample cases are a demo of the mechanism, not an evaluation. The benchmark numbers are in [Results](#results).*
+*The results page built from the Stage 1 smoke run (`results/smoke/index.html`). Every number and every line of VLM text on it is read from the committed files under `results/smoke/`; nothing is written by hand. Seven tabs: Overview (one verdict per research question, decided by a fixed rule from the confidence intervals), Results, Verifier audit, Questions (all 107, filterable, each expandable to the claims the specialists checked), Cases, Over time, How it works. Below: the Cases tab, where a real `gemma4:e4b` read is contradicted by the specialists and the agent abstains. The four sample cases show the mechanism; they are not an evaluation.*
+
+<p align="center"><img src="docs/img/page-cases.png" alt="Cases tab: a gemma4:e4b read is contradicted by the specialists and the agent abstains" width="900"></p>
 
 ---
 
@@ -93,14 +95,14 @@ A pipeline check on a small subset (107 test questions from 26 cases, 44 tuning 
 107 test questions from 26 cases. Verifier verdicts on the answered options (independent ensemble): unverifiable 52%, conflict 5%, verified 16%, uncertain 27%. AURC (lower is better): verifier support score 0.676, random ordering 0.636.
 <!-- /RESULTS:smoke -->
 
-<p align="center"><img src="docs/img/smoke-benchmark.png" alt="Benchmark tab of the smoke-run page" width="900"></p>
+<p align="center"><img src="docs/img/page-audit.png" alt="Verifier audit tab of the smoke-run page" width="900"></p>
 
 **Reading of the smoke run** (all from the table above and `results/smoke/results.json`):
 
 - The pipeline ran end to end on real data: no agent errors in 107 + 44 questions.
 - **No evidence yet that the verifier helps.** C[independent, mid] answers 68.2% of questions with 39.7% accuracy when answering, against 36.4% for A; the change is -2.4 to +9.1 points (95% CI), which includes zero. The other C variants are the same: intervals include zero.
-- **The verifier's ranking is not better than random here.** Area under the risk-coverage curve is 0.676 (independent) and 0.666 (full), against 0.636 for random order; lower is better. Of the 34 answers withheld by C[independent, mid], 70.6% were wrong, against 63.6% expected from random withholding (no interval computed for this difference).
-- **Self-verification (B) did not raise accuracy.** It abstains on 47.7% of questions and is right on 32.1% of those it answers, below A's 36.4%. Its withheld answers were wrong 82.4% of the time against 74.8% expected at random (51 withheld, no interval), so its abstention is mildly informative even though what it answers is not better.
+- **The verifier's ranking is not better than random here.** Area under the risk-coverage curve is 0.676 (independent) and 0.666 (full), against 0.636 for random order; lower is better. Of the 34 answers withheld by C[independent, mid], 70.6% were wrong, against 63.6% expected from random withholding; the difference is +7.0 points (95% CI -4.3 to +20.5), which includes zero.
+- **Self-verification (B) did not raise accuracy.** It abstains on 47.7% of questions and is right on 32.1% of those it answers, below A's 36.4%. Its withheld answers were wrong 82.4% of the time against 74.8% expected at random (51 withheld; difference +7.6 points, 95% CI +0.7 to +16.4). This is the one interval on the page that excludes zero, so the agent's own abstention carries some signal even though what it answers is not better. With 26 cases, treat it as a lead to test on the full run, not a result.
 - **The backbone is weak.** A (36.4%) is below the always-B answer prior (43.9%), so the model has not beaten a constant guess on this sample. A stronger or different backbone is needed before the comparison is informative.
 - **The verifier can touch about half the answers**: 16% verified, 27% uncertain, 5% contradicted, 52% have nothing it can check (outside its 14 findings, or no image passed the frontal-radiograph guard). On the full test split, the audit finds 51% of images pass the guard, 79% of questions have at least one frontal image, and the correct option is checkable for 47% (`results/smoke/audit_test.json`).
 - **The tuning step was uninformative.** All 12 grid points gave the same coverage and accuracy on the 44 tuning questions, so the chosen thresholds (margin 0.05, vote fraction 0.5) come from the tie-break rule, not from evidence. This is unexplained. The verifier does react to the margin: on bundled images a verdict flips between margin 0.05 and 0.20, and in the saved test evidence the 89 per-image presence calls behind the agent's chosen options move from 59 present at margin 0.05 to 25 at margin 0.20. A flat grid on 44 questions from a few cases may still be chance, but a bug in the tuning path has not been ruled out. `tune.py` now records the verdict counts per grid point and warns when the grid is flat, so the Stage 2 run will show which it is.
@@ -166,13 +168,14 @@ Nothing here should be quoted as a finding about MedRAX or the verifier; it show
 ```bash
 git clone https://github.com/baksho/claimcheck-cxr && cd claimcheck-cxr
 pip install -r requirements.txt
-python -m pytest -q tests/test_logic.py tests/test_mc.py tests/test_loader.py tests/test_option_audit.py tests/test_report.py   # fast, no weights
+python -m pytest -q tests/test_logic.py tests/test_mc.py tests/test_loader.py tests/test_option_audit.py tests/test_report.py tests/test_page.py   # fast, no weights
 python -m pytest -q tests/test_guard.py        # real images; downloads ~370 MB of weights once
-python -m mverify.demo.export --vlm scripted   # bundled samples -> results/demo_data.json
-python -m mverify.demo.build --demo results/demo_data.json --out demo/index.html
+python -m mverify.demo.build --auto results --out page.html   # the real run if results/ has one, else an offline sample
 ```
 
-Open `demo/index.html` in a browser.
+Open `page.html` in a browser. The page is a build output: it is never edited by hand, and its VLM text and numbers come from `results/<stage>/` (a note on the page says when it falls back to the scripted offline sample).
+
+**Keep the page up to date without running anything by hand.** `.github/workflows/pages.yml` rebuilds the page from the committed `results/` files on every push to `main` and publishes it with GitHub Pages. Set it up once under *Settings → Pages → Source: GitHub Actions*; the page is then at `https://<user>.github.io/claimcheck-cxr/`. To look at your own X-rays live instead, run the Gradio app (`python app.py`).
 
 **Benchmark (GPU, free Colab T4)**: open `colab/medrax_verified.ipynb` in Colab, put this repo as `medrax-verified.zip` in `MyDrive/medrax_verified/`, and run the sections in order. Stage 1 gives a demo page from a small subset in a short run; Stage 2 repeats it on the full subset and reuses the Stage 1 answers. Section 9 zips the files to commit here.
 
@@ -212,7 +215,7 @@ scripts/            setup_medrax.sh, make_notebook.py, results_table.py, make_re
 docs/               DESIGN.md, EXPERIMENTS.md, img/
 .github/workflows/  tests.yml (numpy + pytest only)
 CITATION.cff        citation metadata
-results/            demo_data.json (scripted demo); smoke/ = Stage 1 outputs (page, results, policy, audit); full/ after Stage 2
+results/            demo_data.json (scripted offline sample, only used when there is no run); smoke/ = Stage 1 outputs (page, results, questions, policy, audit); full/ after Stage 2
 data/samples/       9 public chest X-rays; data/scripted_reports.json (Claude-written reads, labelled)
 tests/              unit, guard (real images), e2e (mock LLM + fake benchmark)
 ```
