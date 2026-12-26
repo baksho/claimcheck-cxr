@@ -24,6 +24,7 @@ done
 python -m mverify.bench.verify_runs --data-dir data --run runs/B_test.jsonl --ensemble independent --policy results/policy.json --out runs/V_independent_B_test.jsonl
 python -m mverify.bench.analyze --run-a runs/A_test.jsonl --run-b runs/B_test.jsonl --ver-full runs/V_full_A_test.jsonl \
   --ver-indep runs/V_independent_A_test.jsonl --ver-b runs/V_independent_B_test.jsonl --out results/results.json
+python -m mverify.bench.option_audit --run runs/A_test.jsonl --ver runs/V_independent_A_test.jsonl --out results/option_audit.json > /dev/null
 python -m mverify.demo.export --vlm openai --model mock --base-url http://127.0.0.1:8765/v1 --bench-examples --bench-data data \
   --bench-run-a runs/A_test.jsonl --bench-run-b runs/B_test.jsonl --bench-ver runs/V_independent_A_test.jsonl --out results/demo.json
 python -m mverify.demo.build --demo results/demo.json --results results/results.json --policy results/policy.json \

@@ -14,6 +14,7 @@ Numbers live in `results/<stage>/results.json` and are copied into the README by
 | Q4 | Does it matter that the verifier shares a classifier with the agent's own tool (`full` vs `independent` ensemble)? |
 | Q5 | How much of the benchmark can the verifier touch at all (share of options with a checkable claim on a frontal CXR)? |
 | Q6 | Which question categories benefit, and which are untouched? |
+| Q7 | Independently of the backbone: do the verifier's verdicts on the six options separate the correct option from the wrong ones? (**option audit**) |
 
 ## Setups
 
@@ -59,8 +60,8 @@ multiple-choice questions on 675 Eurorad cases, 7 categories; CC BY-NC-SA 4.0).
 3. Run A and B on the test split (`mverify.bench.run`; resumable, JSONL per question).
 4. Run the verifier over the test answers (`mverify.bench.verify_runs`), once per ensemble;
    every option A–F is verified once, so any policy can be applied afterwards.
-5. `mverify.bench.analyze` computes all metrics; `mverify.demo.export --bench-examples` +
-   `build` produce the results page.
+5. `mverify.bench.analyze` computes all metrics; `python -m mverify.bench.option_audit` computes Q7 from the same verifier output; `mverify.demo.export --bench-examples` +
+   `build` produce the results page; `scripts/make_report.py <stage>` writes `results/<stage>/REPORT.md` from the saved files.
 
 No threshold, policy, prompt or filter is changed after the test split has been run.
 
@@ -74,6 +75,7 @@ No threshold, policy, prompt or filter is changed after the test split has been 
 | Abstention precision | share of withheld questions whose forced answer was wrong. Compared with random withholding at the same coverage, whose expected precision equals the setup's overall error rate |
 | Risk–coverage curve, AURC | built from the verifier's support score (lower AURC is better), against the same curve with random order |
 | Per category | all of the above split by ChestAgentBench category |
+| Option audit (Q7) | over all options of all test questions: P(option correct \| verdict) with the 1-in-6 base rate as reference; verified minus conflict in points; AUROC of the support score for correct vs wrong option (ties count one half); the "verifier-only pick" (the only VERIFIED option) and how often it is right; verdict shares of the gold option; share of questions with two or more VERIFIED options. Case-clustered bootstrap, as above. Needs no agent answers, so it does not depend on the backbone |
 | Uncertainty | 95% intervals from a **case-clustered bootstrap** (1,000 resamples of whole cases, seed 0); differences against A use a paired bootstrap |
 
 A high accuracy-when-answering is easy to buy with low coverage, so the two are always shown
@@ -85,7 +87,7 @@ together, and Q3 asks whether the *choice* of what to withhold beats chance.
 |---|---|---|---|
 | 0 | Unit tests; pipeline test on a fake benchmark with a mock LLM | CPU | done |
 | 1 | **Smoke**: about 40 tune + 100 test (realised: 44 tune, 107 test, 26 cases), setups A, B, C | Colab T4 | done; results in `results/smoke/`, table in the README |
-| 2 | **Full**: 1,000 test + 200 tune, reusing Stage 1 answers | Colab T4 | planned |
+| 2 | **Full**: 1,000 test + 200 tune, reusing Stage 1 answers. Run the option audit first (Q7): it needs only the verifier, and shows whether Q1 to Q3 can be informative with any backbone | Colab T4 | planned (`RUN_FULL` in the notebook) |
 | 3 | Other backbones (A was below the answer prior in Stage 1) | Colab T4 | planned |
 | 4 | Longitudinal evaluation on MI-CXR (multi-visit sequences) | — | planned |
 
@@ -124,6 +126,7 @@ need the backbone.
 - The smoke subset is drawn in whole cases, so the realised sizes differ from the requested 40 + 100.
 - The tuning grid was flat on the 44 tuning questions (all 12 points identical), so the policy was chosen by the tie-break. `tune` now stores verdict counts per grid point and warns when the grid is flat; Stage 2 re-tunes on all tuning questions.
 - The verifier's support score ranked answers no better than random on the smoke sample (AURC 0.676 vs 0.636, lower is better).
+- Option audit (Q7, independent ensemble, 639 options from 107 questions): P(correct) is 17.9% for VERIFIED, 22.9% for CONFLICT, base rate 16.7%; AUROC 0.517 (0.418 to 0.604). No detectable separation, and the interval is wide. Untested hypothesis: the verifier checks whether a finding is present, not whether an option answers the question, so true-but-wrong distractors are verified as well (29% of questions have two or more VERIFIED options). Stage 2 should test this by question type.
 
 ## What would change the conclusion
 

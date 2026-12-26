@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "claimcheck-cxr: a tool-verified chest X-ray agent"
+type: software
+authors:
+  - family-names: Basak
+    given-names: Suvinava
+repository-code: "https://github.com/baksho/claimcheck-cxr"
+license: Apache-2.0

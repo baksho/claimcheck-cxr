@@ -5,6 +5,7 @@ number that is not in a results file.
   python scripts/results_table.py results/full/results.json  --stage full
 
 It replaces the text between `<!-- RESULTS:<stage> -->` and `<!-- /RESULTS:<stage> -->` in README.md.
+With `--option-audit results/<stage>/option_audit_independent.json` it fills `<!-- OPTIONS:<stage> -->` the same way.
 """
 from __future__ import annotations
 
@@ -13,6 +14,10 @@ import json
 import math
 import os
 import re
+import sys
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 
 def f(x, pct=True):
@@ -46,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
     ap.add_argument("--stage", required=True, choices=["smoke", "full"])
+    ap.add_argument("--option-audit", help="option_audit_<ensemble>.json; fills the OPTIONS block of the stage")
     ap.add_argument("--readme", default=os.path.join(os.path.dirname(__file__), "..", "README.md"))
     a = ap.parse_args()
     r = json.load(open(a.results))
@@ -54,8 +60,15 @@ def main():
     if not pat.search(text):
         raise SystemExit(f"markers for stage '{a.stage}' not found in {a.readme}")
     new = pat.sub(lambda m: f"{m.group(1)}\n{table(r)}\n{m.group(3)}", text)
+    if a.option_audit:
+        from mverify.bench.option_audit import to_markdown
+        pat2 = re.compile(rf"(<!-- OPTIONS:{a.stage} -->)(.*?)(<!-- /OPTIONS:{a.stage} -->)", re.S)
+        if not pat2.search(new):
+            raise SystemExit(f"OPTIONS markers for stage '{a.stage}' not found in {a.readme}")
+        new = pat2.sub(lambda m: f"{m.group(1)}\n{to_markdown(json.load(open(a.option_audit)))}\n{m.group(3)}", new)
     open(a.readme, "w", encoding="utf-8").write(new)
-    print(f"README results table updated for stage '{a.stage}' ({r['n_questions']} questions)")
+    print(f"README results table updated for stage '{a.stage}' ({r['n_questions']} questions)"
+          + (" and option audit" if a.option_audit else ""))
 
 
 if __name__ == "__main__":

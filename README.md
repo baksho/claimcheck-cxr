@@ -100,10 +100,32 @@ A pipeline check on a small subset (107 test questions from 26 cases, 44 tuning 
 - The pipeline ran end to end on real data: no agent errors in 107 + 44 questions.
 - **No evidence yet that the verifier helps.** C[independent, mid] answers 68.2% of questions with 39.7% accuracy when answering, against 36.4% for A; the change is -2.4 to +9.1 points (95% CI), which includes zero. The other C variants are the same: intervals include zero.
 - **The verifier's ranking is not better than random here.** Area under the risk-coverage curve is 0.676 (independent) and 0.666 (full), against 0.636 for random order; lower is better. Of the 34 answers withheld by C[independent, mid], 70.6% were wrong, against 63.6% expected from random withholding (no interval computed for this difference).
-- **Self-verification (B) did not help.** It abstains on 47.7% of questions and is right on 32.1% of those it answers, below A's 36.4%.
+- **Self-verification (B) did not raise accuracy.** It abstains on 47.7% of questions and is right on 32.1% of those it answers, below A's 36.4%. Its withheld answers were wrong 82.4% of the time against 74.8% expected at random (51 withheld, no interval), so its abstention is mildly informative even though what it answers is not better.
 - **The backbone is weak.** A (36.4%) is below the always-B answer prior (43.9%), so the model has not beaten a constant guess on this sample. A stronger or different backbone is needed before the comparison is informative.
 - **The verifier can touch about half the answers**: 16% verified, 27% uncertain, 5% contradicted, 52% have nothing it can check (outside its 14 findings, or no image passed the frontal-radiograph guard). On the full test split, the audit finds 51% of images pass the guard, 79% of questions have at least one frontal image, and the correct option is checkable for 47% (`results/smoke/audit_test.json`).
-- **The tuning step was uninformative.** All 12 grid points gave the same coverage and accuracy on the 44 tuning questions, so the chosen thresholds (margin 0.05, vote fraction 0.5) come from the tie-break rule, not from evidence. On the test answers the same settings do change verdicts, so a flat grid on a small sample is plausible, but this has not been confirmed. `tune.py` now records the verdict counts per grid point and warns when the grid is flat.
+- **The tuning step was uninformative.** All 12 grid points gave the same coverage and accuracy on the 44 tuning questions, so the chosen thresholds (margin 0.05, vote fraction 0.5) come from the tie-break rule, not from evidence. This is unexplained. The verifier does react to the margin: on bundled images a verdict flips between margin 0.05 and 0.20, and in the saved test evidence the 89 per-image presence calls behind the agent's chosen options move from 59 present at margin 0.05 to 25 at margin 0.20. A flat grid on 44 questions from a few cases may still be chance, but a bug in the tuning path has not been ruled out. `tune.py` now records the verdict counts per grid point and warns when the grid is flat, so the Stage 2 run will show which it is.
+
+#### Is the verifier informative? Option audit
+
+The numbers above depend on a weak backbone. This audit does not: the pipeline verifies **all six options** of every question, so the verdicts can be checked against the gold answers directly (`python -m mverify.bench.option_audit`, details in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)). If the verifier were informative, options it marks VERIFIED would be correct clearly more often than the 1-in-6 base rate and CONFLICT options clearly less often.
+
+<!-- OPTIONS:smoke -->
+| Verdict on an option | Options | Correct | P(correct) (95% CI) |
+|---|---|---|---|
+| verified | 112 | 20 | 17.9% (11.4 to 23.5) |
+| uncertain | 164 | 24 | 14.6% (11.2 to 17.6) |
+| conflict | 48 | 11 | 22.9% (9.3 to 38.6) |
+| unverifiable | 315 | 52 | 16.5% (14.3 to 18.4) |
+
+Base rate (one correct option in six): 16.7%. 107 questions, 26 cases, 639 options.
+
+- Verified minus conflict, in points: -5.1 (-24.8 to +11.7). An informative verifier gives a clearly positive number.
+- AUROC of the support score for correct vs incorrect option: 0.517 (0.418 to 0.604) over 324 scored options; 0.5 is chance.
+- The verifier's own pick (the only VERIFIED option) exists for 8.4% of questions and is right 11.1% of the time (0.0 to 44.6); chance is about 16.7%.
+- Of the gold options: 18.7% verified, 22.4% uncertain, 10.3% contradicted (in 5 cases), 48.6% unverifiable. 29.0% of questions have two or more VERIFIED options.
+<!-- /OPTIONS:smoke -->
+
+On this sample the verifier shows **no detectable ability to tell the correct option from the wrong ones**, which is consistent with the abstention results above. The sample cannot rule out a modest signal: the AUROC interval runs up to about 0.60, and the contradicted gold options come from only five cases (several questions share one image, so the specialists repeat the same verdict). One possible reason, not tested here: the verifier checks whether a claim is true of the image, not whether it answers the question, and 29% of questions have two or more VERIFIED options, so true-but-wrong distractors are confirmed too. Stage 2 (about 1,000 questions, about 250 cases) can test this, for instance by question type. The full report with per-category tables, abstention precision and the data audit is in [`results/smoke/REPORT.md`](results/smoke/REPORT.md).
 
 Nothing here should be quoted as a finding about MedRAX or the verifier; it shows what the Stage 2 run has to settle.
 
@@ -124,11 +146,15 @@ Nothing here should be quoted as a finding about MedRAX or the verifier; it show
 - [x] Demo page (standalone HTML), including a results tab and an "on your own X-rays" mode
 - [x] Live app (`app.py`) with the same look and the same model connection
 - [x] Stage 1 smoke run (107 test questions, `gemma4:e4b`), results committed in `results/smoke/`
+- [x] Option audit (`mverify/bench/option_audit.py`): checks the verifier's verdicts on all six options against the gold answer, independent of the backbone; run on the smoke data
+- [x] `scripts/make_report.py`: writes `results/<stage>/REPORT.md` (all tables, per category, option audit, data audit) from the saved files
+- [x] Tests for the audit and report scripts, run by a light CI job (numpy + pytest only; the workflow has not yet run on GitHub)
 
 **Next**
 
-- [ ] Find out why the tuning grid was flat on the 44 tuning questions (rerun `tune` with the new verdict counts; larger tuning split in Stage 2)
-- [ ] Try a stronger or different backbone (the smoke run's A is below the answer prior), then Stage 2: the full 1,000 + 200 subset
+- [ ] Run the option audit on the full 1,000-question test split first: it needs only the verifier (no backbone) and settles whether the verdicts separate correct from wrong options. If they do not, change the verifier (for example, check the option against the question, not only the finding) before spending GPU time on A and B
+- [ ] Find out why the tuning grid was flat on the 44 tuning questions (rerun `tune` with the verdict counts; larger tuning split in Stage 2)
+- [ ] Try a stronger or different backbone (the smoke run's A is below the answer prior), then Stage 2 (`RUN_FULL = True` in the notebook): the full 1,000 + 200 subset
 - [ ] Longitudinal evaluation on [MI-CXR](https://github.com/AIDASLab/MI-CXR) (multi-visit sequences), using the per-interval mode in `mverify/audit.py`
 - [ ] Audit of overlap between the specialists' training data and the benchmark
 - [ ] Re-calibrate the input guard on more than 16 images
@@ -138,9 +164,9 @@ Nothing here should be quoted as a finding about MedRAX or the verifier; it show
 **Verifier and demo (CPU, works on an 8 GB laptop)**
 
 ```bash
-git clone https://github.com/baksho/cxr-second-reader && cd cxr-second-reader
+git clone https://github.com/baksho/claimcheck-cxr && cd claimcheck-cxr
 pip install -r requirements.txt
-python -m pytest -q tests/test_logic.py tests/test_mc.py tests/test_loader.py   # fast, no weights
+python -m pytest -q tests/test_logic.py tests/test_mc.py tests/test_loader.py tests/test_option_audit.py tests/test_report.py   # fast, no weights
 python -m pytest -q tests/test_guard.py        # real images; downloads ~370 MB of weights once
 python -m mverify.demo.export --vlm scripted   # bundled samples -> results/demo_data.json
 python -m mverify.demo.build --demo results/demo_data.json --out demo/index.html
@@ -178,12 +204,14 @@ It shows the VLM read that the verifier checks, not a MedRAX agent run; the agen
 
 ```
 mverify/            verifier: claims, findings, specialists, verify, guard, mc (multiple choice), audit, vlm
-mverify/bench/      subset, smoke_split, prepare_images, selftest, run (A/B), verify_runs (C), tune, analyze, audit_data, decide
+mverify/bench/      subset, smoke_split, prepare_images, selftest, run (A/B), verify_runs (C), tune, analyze, option_audit, audit_data, decide
 mverify/demo/       export (cases → JSON), build + template.html (standalone page), static (server-side render)
 app.py              live app
 colab/              medrax_verified.ipynb (generated by scripts/make_notebook.py)
-scripts/            setup_medrax.sh, make_notebook.py, results_table.py, check_backend.py
+scripts/            setup_medrax.sh, make_notebook.py, results_table.py, make_report.py, check_backend.py
 docs/               DESIGN.md, EXPERIMENTS.md, img/
+.github/workflows/  tests.yml (numpy + pytest only)
+CITATION.cff        citation metadata
 results/            demo_data.json (scripted demo); smoke/ = Stage 1 outputs (page, results, policy, audit); full/ after Stage 2
 data/samples/       9 public chest X-rays; data/scripted_reports.json (Claude-written reads, labelled)
 tests/              unit, guard (real images), e2e (mock LLM + fake benchmark)

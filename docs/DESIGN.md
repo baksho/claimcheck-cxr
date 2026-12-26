@@ -176,6 +176,7 @@ commit (`MEDRAX_COMMIT`). Differences, identical for every setup:
 * A VERIFIED claim means the specialist models agree, not that the claim is true. In the
   bundled demo, the specialists "verify" *no pneumothorax* on a day-6 post-intubation film from a
   case labelled pneumothorax (it may have resolved by then; the source does not say).
+* The verifier checks whether a finding is present on the image, not whether an option answers the question asked. A distractor that is true of the image can be VERIFIED too. The option audit (docs/EXPERIMENTS.md, Q7) measures how much this matters; on the smoke sample the verdicts did not separate the correct option from the wrong ones, but the sample is small.
 * Only the 14 labels can be checked. Devices, diagnoses and most free-form options are
   UNVERIFIABLE.
 * Classifier scores are operating-point-normalised, not calibrated probabilities. The

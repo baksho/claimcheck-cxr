@@ -1,0 +1,14 @@
+name: tests
+# Runs only the tests that need numpy and pytest. The verifier tests that load
+# TorchXRayVision weights and the end-to-end script are run by hand (see README).
+on: [push, pull_request]
+jobs:
+  light:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pytest
+      - run: python -m pytest -q tests/test_option_audit.py tests/test_report.py

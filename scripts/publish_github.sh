@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Create the GitHub repository and push. Needs the GitHub CLI, logged in:  gh auth login
-#   bash scripts/publish_github.sh [owner/]cxr-second-reader
+#   bash scripts/publish_github.sh [owner/]claimcheck-cxr
 set -euo pipefail
 cd "$(dirname "$0")/.."
-NAME="${1:-cxr-second-reader}"
+NAME="${1:-claimcheck-cxr}"
 DESC="Mandatory second reader for chest X-ray agents: every claim is checked by specialist models, and the agent abstains on disagreement. Built on MedRAX, benchmarked on ChestAgentBench."
 TOPICS=(chest-xray medical-imaging medrax agentic-ai vision-language-models selective-prediction abstention uncertainty trustworthy-ai torchxrayvision chestagentbench hallucination-detection)
 

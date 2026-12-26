@@ -108,11 +108,13 @@ Default: Ollama. MedRAX needs a model that takes images **and** emits OpenAI-sty
 The context window is set to 16,384 tokens: on a GPU under 24 GB Ollama otherwise defaults to 4,096 and silently cuts longer prompts, and MedRAX conversations (images, tool descriptions, tool outputs) are longer than that.
 """)
 code("""
-MODELS = ['qwen2.5vl:7b', 'qwen2.5vl:3b']     # edit freely; tags must exist in the Ollama library
+MODELS = ['gemma4:e4b', 'mimo-v2.6:9b']      # the Stage 1 results in this repo used the first one that passed
+# MODELS = ['qwen2.5vl:7b', 'qwen2.5vl:3b']  # the original plan; edit freely, tags must exist in the Ollama library
 CTX = 16384
 import time, urllib.request
 if not shutil.which('ollama'):
-    sh('curl -fsSL https://ollama.com/install.sh | sh > /dev/null')
+    sh('sudo apt-get update -qq && sudo apt-get install -y -qq zstd')   # the Ollama installer needs zstd
+    sh('curl -fsSL --retry 3 --retry-delay 5 https://ollama.com/install.sh | sh')
 subprocess.Popen(f'OLLAMA_CONTEXT_LENGTH={CTX} OLLAMA_NUM_PARALLEL=2 OLLAMA_KEEP_ALIVE=-1 ollama serve > /content/ollama.log 2>&1', shell=True)
 for _ in range(60):                       # wait until the server answers
     try:
@@ -139,7 +141,10 @@ Runs in its own environment so it does not fight MedRAX's pinned packages. On a 
 code("""
 USE_VLLM = False
 if USE_VLLM:
-    sh('pip install -q uv && uv venv -q /content/vllm-env && /content/vllm-env/bin/python -m ensurepip -q')
+    sh('sudo apt-get update -qq && sudo apt-get install -y -qq python3-venv')
+    sh('pip install -q uv && uv venv --clear -q /content/vllm-env')
+    # ensurepip is missing in Colab's venvs; bootstrap pip with get-pip instead
+    sh('curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && /content/vllm-env/bin/python /tmp/get-pip.py -q')
     sh('uv pip install -q --python /content/vllm-env/bin/python vllm')
     VLLM_MODEL = 'Qwen/Qwen2.5-VL-7B-Instruct-AWQ'
     subprocess.Popen(f'/content/vllm-env/bin/vllm serve {VLLM_MODEL} --dtype half --max-model-len 16384 '
@@ -165,6 +170,11 @@ def run_stats(path):
           f"acc={(df.pred_forced==df.answer).mean():.3f}  s/q={df.duration.mean():.1f}  tools/q={df.tools_used.map(len).mean():.1f}")
     return df
 
+def option_audit(runs, res):
+    # Is the verifier informative about which option is correct, whatever the agent chose? Needs only the run files.
+    for ens in ['independent', 'full']:
+        sh(f'python -m mverify.bench.option_audit --run {runs}/A_test.jsonl --ver {runs}/V_{ens}_A_test.jsonl --out {res}/option_audit_{ens}.json')
+
 def pipeline(split_file, runs, res, note, seed_from=None):
     # A (tune, test) -> B (test) -> tune policy -> verify = C -> analyze -> demo page
     os.makedirs(runs, exist_ok=True); os.makedirs(res, exist_ok=True)
@@ -188,6 +198,7 @@ def pipeline(split_file, runs, res, note, seed_from=None):
     sh(f'python -m mverify.bench.verify_runs --data-dir {DATA} --run {runs}/B_test.jsonl --ensemble independent --policy {res}/policy.json --out {runs}/V_independent_B_test.jsonl')
     sh(f'python -m mverify.bench.analyze --run-a {runs}/A_test.jsonl --run-b {runs}/B_test.jsonl --ver-full {runs}/V_full_A_test.jsonl '
        f'--ver-indep {runs}/V_independent_A_test.jsonl --ver-b {runs}/V_independent_B_test.jsonl --out {res}/results.json')
+    option_audit(runs, res)
     # demo page: sample cases read by the same model, benchmark numbers, worked ChestAgentBench examples
     sh(f'python -m mverify.demo.export --vlm openai --model {MODEL} --base-url {BASE_URL} --ensemble independent --bench-examples '
        f'--bench-data {DATA} --bench-run-a {runs}/A_test.jsonl --bench-run-b {runs}/B_test.jsonl --bench-ver {runs}/V_independent_A_test.jsonl --out {res}/demo_data.json')
@@ -220,6 +231,13 @@ pipeline(SMOKE_SPLIT, SMOKE_RUNS, SMOKE_RES,
          note=f"Smoke run: {n_sm} ChestAgentBench test questions, backbone {MODEL}. Small sample, wide intervals; not the final benchmark.")
 """)
 md("""
+### Option audit for a run that is already finished
+The pipeline above now runs this itself. If your Stage 1 finished before this step existed, run this cell: it needs only the saved run files (no GPU, a few seconds) and writes `option_audit_independent.json` and `option_audit_full.json` next to the results. It asks whether the verifier can tell the correct option from the wrong ones, which does not depend on how good the backbone is.
+""")
+code("""
+option_audit(SMOKE_RUNS, SMOKE_RES)
+""")
+md("""
 ### Look at the Stage 1 page
 Download `results/<model>/smoke/index.html` from Drive and open it in a browser. Section 9 collects the files for a GitHub repo.
 """)
@@ -234,14 +252,18 @@ The same pipeline on the whole frozen split. Answers from Stage 1 are copied in 
 If time runs short, the minimum useful result is A on tune and test.
 """)
 code("""
+RUN_FULL = False    # set to True once the Stage 1 page and numbers look right; this takes many hours
 FULL_RUNS, FULL_RES = f'{WORK}/runs/{TAG}/full', f'{WORK}/results/{TAG}/full'
-n_full = json.load(open(SPLIT))['test']['n_questions']
-pipeline(SPLIT, FULL_RUNS, FULL_RES, seed_from=SMOKE_RUNS,
-         note=f"Full run: {n_full} ChestAgentBench test questions (frozen stratified subset), backbone {MODEL}.")
+if RUN_FULL:
+    n_full = json.load(open(SPLIT))['test']['n_questions']
+    pipeline(SPLIT, FULL_RUNS, FULL_RES, seed_from=SMOKE_RUNS,
+             note=f"Full run: {n_full} ChestAgentBench test questions (frozen stratified subset), backbone {MODEL}.")
+else:
+    print('Stage 2 not started: set RUN_FULL = True to run it.')
 """)
 md("""
 ## 9. Files for the repo
-Copies the small, shareable outputs of each finished stage into one zip: the page, `results.json`, `policy.json`, `demo_data.json`, plus the data audit. The raw `runs/` files and the dataset stay on Drive. The page shows ChestAgentBench questions and images (Eurorad, CC BY-NC-SA 4.0), so the repo has to keep the attribution and the same licence for those files and stay non-commercial.
+Copies the small, shareable outputs of each finished stage into one zip: the page, `results.json`, `policy.json`, `demo_data.json`, plus the option audit and the data audit. The raw `runs/` files and the dataset stay on Drive. The page shows ChestAgentBench questions and images (Eurorad, CC BY-NC-SA 4.0), so the repo has to keep the attribution and the same licence for those files and stay non-commercial.
 """)
 code("""
 OUT = f'{WORK}/for_repo/{TAG}'
@@ -249,8 +271,9 @@ for stage in ['smoke', 'full']:
     res = f'{WORK}/results/{TAG}/{stage}'
     if os.path.exists(f'{res}/index.html'):
         os.makedirs(f'{OUT}/{stage}', exist_ok=True)
-        for f in ['index.html', 'results.json', 'policy.json', 'demo_data.json']:
-            shutil.copy(f'{res}/{f}', f'{OUT}/{stage}/{f}')
+        for f in ['index.html', 'results.json', 'policy.json', 'demo_data.json', 'option_audit_independent.json', 'option_audit_full.json']:
+            if os.path.exists(f'{res}/{f}'):
+                shutil.copy(f'{res}/{f}', f'{OUT}/{stage}/{f}')
         print('copied', stage)
 if os.path.exists(f'{WORK}/results/audit_test.json'):
     shutil.copy(f'{WORK}/results/audit_test.json', OUT)
